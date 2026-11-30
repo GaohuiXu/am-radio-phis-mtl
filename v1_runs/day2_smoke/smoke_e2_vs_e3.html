@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<title>Day 2 Smoke Test: E2 (Raw MSE) vs E3 (Exact PHI-S + Dual Loss)</title>
+<style>
+  body { font-family: "PingFang SC","Noto Sans CJK SC",system-ui,sans-serif; background:#f8faf9; color:#141b24; margin:0; padding:32px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  h1 { margin:0 0 8px; font-size:24px; }
+  .sub { color:#4b5563; margin:0 0 24px; font-size:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .kpi { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px; }
+  .kpi-l { font-size:12px; color:#64748b; font-weight:600; }
+  .kpi-v { font-size:22px; font-weight:800; margin-top:4px; font-family:monospace; }
+  .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:20px 22px; margin-bottom:18px; }
+  h2 { margin:0 0 12px; font-size:17px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th,td { padding:10px 12px; border-bottom:1px solid #edf2f7; text-align:left; }
+  th { background:#f1f5f9; }
+  .bar-wrap { display:flex; align-items:center; gap:8px; }
+  .bar { height:14px; border-radius:6px; }
+  .bar.e2 { background:#f59e0b; }
+  .bar.e3 { background:#0c7c59; }
+  .mono { font-family:monospace; }
+  .muted { color:#64748b; font-size:12px; }
+  .pos { color:#0c7c59; font-weight:700; }
+  .neg { color:#be123c; font-weight:700; }
+</style></head>
+<body><div class="wrap">
+  <h1>Day 2 Smoke Test: E2 (Raw MSE) vs E3 (Exact PHI-S + Dual Loss)</h1>
+  <p class="sub">E2（无 PHI-S 纯原始 MSE） vs E3（NVIDIA 精确 PHI-S + Cosine/Smooth-L1 + 多分辨率同步）实测对比</p>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-l">共享骨干梯度最大/最小倍比（越接近 1× 越平衡）</div>
+      <div class="kpi-v"><span style="color:#d97706">165.3×</span> → <span style="color:#0c7c59">2.78×</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">零样本 Pets-37 准确率（零 Stage 2 训练）</div>
+      <div class="kpi-v"><span style="color:#d97706">2.2%</span> → <span style="color:#0c7c59">3.2%</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">SigLIP-SO400M (428M) 教师零样本上限</div>
+      <div class="kpi-v" style="color:#2563eb">96.7%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. 各教师特征余弦保真度（Cosine Fidelity ↑，末轮验证集）</h2>
+    <table>
+      <thead><tr><th>教师特征空间</th><th>E2 · 无 PHI-S 纯 MSE</th><th>E3 · 精确 PHI-S + 双损失</th><th>增益 Δ</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>SigLIP Summary</strong></td>
+          <td>
+            <div class="bar-wrap"><div class="bar e2" style="width:65.8%"></div><span>0.6577</span></div>
+          </td>
+          <td>
+            <div class="bar-wrap"><div class="bar e3" style="width:48.6%"></div><span>0.4857</span></div>
+          </td>
+          <td class="mono neg">-0.1720</td>
+        </tr>
+        <tr>
+          <td><strong>SigLIP Spatial</strong></td>
+          <td>
+            <div class="bar-wrap"><div class="bar e2" style="width:51.0%"></div><span>0.5099</span></div>
+          </td>
+          <td>
+            <div class="bar-wrap"><div class="bar e3" style="width:24.0%"></div><span>0.2401</span></div>
+          </td>
+          <td class="mono neg">-0.2698</td>
+        </tr>
+        <tr>
+          <td><strong>DINOv2 [CLS]</strong></td>
+          <td>
+            <div class="bar-wrap"><div class="bar e2" style="width:17.3%"></div><span>0.1732</span></div>
+          </td>
+          <td>
+            <div class="bar-wrap"><div class="bar e3" style="width:37.1%"></div><span>0.3712</span></div>
+          </td>
+          <td class="mono pos">+0.1980</td>
+        </tr>
+        <tr>
+          <td><strong>DINOv2 Spatial</strong></td>
+          <td>
+            <div class="bar-wrap"><div class="bar e2" style="width:22.8%"></div><span>0.2276</span></div>
+          </td>
+          <td>
+            <div class="bar-wrap"><div class="bar e3" style="width:36.2%"></div><span>0.3625</span></div>
+          </td>
+          <td class="mono pos">+0.1349</td>
+        </tr>
+        <tr>
+          <td><strong>DA-V2 DPT Neck</strong></td>
+          <td>
+            <div class="bar-wrap"><div class="bar e2" style="width:75.1%"></div><span>0.7514</span></div>
+          </td>
+          <td>
+            <div class="bar-wrap"><div class="bar e3" style="width:67.5%"></div><span>0.6755</span></div>
+          </td>
+          <td class="mono neg">-0.0759</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2. 各教师回传至 ViT-Small 共享骨干的梯度范数与占比</h2>
+    <table>
+      <thead><tr><th>大教师（冻结）</th><th>E2 · 无 PHI-S 梯度范数 (占比)</th><th>E3 · 精确 PHI-S 梯度范数 (占比)</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>SigLIP-SO400M (428M)</strong></td>
+          <td class="mono">0.0186 <span class="muted">(0.6%)</span></td>
+          <td class="mono">0.1124 <span class="muted">(21.6%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>DINOv2-Large (304M)</strong></td>
+          <td class="mono">0.0333 <span class="muted">(1.1%)</span></td>
+          <td class="mono">0.1202 <span class="muted">(23.2%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Depth-Anything-V2-L (335M)</strong></td>
+          <td class="mono">3.0538 <span class="muted">(98.3%)</span></td>
+          <td class="mono">0.2866 <span class="muted">(55.2%)</span></td>
+        </tr></tbody>
+    </table>
+  </div>
+</div></body></html>

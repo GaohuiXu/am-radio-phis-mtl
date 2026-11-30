@@ -1,0 +1,216 @@
+[
+  {
+    "pass": "win0_1/7",
+    "global_step": 468,
+    "train_loss": 0.5081,
+    "pass_sec": 527.6
+  },
+  {
+    "pass": "win0_2/7",
+    "global_step": 936,
+    "train_loss": 0.3726,
+    "pass_sec": 397.2
+  },
+  {
+    "pass": "win0_3/7",
+    "global_step": 1404,
+    "train_loss": 0.3402,
+    "pass_sec": 401.8
+  },
+  {
+    "pass": "win0_4/7",
+    "global_step": 1872,
+    "train_loss": 0.3212,
+    "pass_sec": 400.7
+  },
+  {
+    "pass": "win0_5/7",
+    "global_step": 2340,
+    "train_loss": 0.3089,
+    "pass_sec": 407.5
+  },
+  {
+    "pass": "win0_6/7",
+    "global_step": 2808,
+    "train_loss": 0.2985,
+    "pass_sec": 397.3
+  },
+  {
+    "pass": "win0_7/7",
+    "global_step": 3276,
+    "train_loss": 0.2905,
+    "pass_sec": 391.3
+  },
+  {
+    "pass": "win1_1/7",
+    "global_step": 3744,
+    "train_loss": 0.3337,
+    "pass_sec": 411.9
+  },
+  {
+    "pass": "win1_2/7",
+    "global_step": 4212,
+    "train_loss": 0.3115,
+    "pass_sec": 385.5
+  },
+  {
+    "pass": "win1_3/7",
+    "global_step": 4680,
+    "train_loss": 0.2984,
+    "pass_sec": 391.2
+  },
+  {
+    "pass": "win1_4/7",
+    "global_step": 5148,
+    "train_loss": 0.2895,
+    "pass_sec": 400.9
+  },
+  {
+    "pass": "win1_5/7",
+    "global_step": 5616,
+    "train_loss": 0.2819,
+    "pass_sec": 402.0
+  },
+  {
+    "pass": "win1_6/7",
+    "global_step": 6084,
+    "train_loss": 0.2756,
+    "pass_sec": 407.2
+  },
+  {
+    "pass": "win1_7/7",
+    "global_step": 6552,
+    "train_loss": 0.2702,
+    "pass_sec": 412.5
+  },
+  {
+    "pass": "win0*_1/8",
+    "global_step": 7020,
+    "train_loss": 0.2898,
+    "pass_sec": 385.2,
+    "zero_shot_mid": {
+      "zs_cifar10_top1": 72.2,
+      "zs_pets37_top1": 42.9
+    }
+  },
+  {
+    "pass": "win0*_2/8",
+    "global_step": 7488,
+    "train_loss": 0.2746,
+    "pass_sec": 372.9
+  },
+  {
+    "pass": "win0*_3/8",
+    "global_step": 7956,
+    "train_loss": 0.267,
+    "pass_sec": 367.2
+  },
+  {
+    "pass": "win0*_4/8",
+    "global_step": 8424,
+    "train_loss": 0.2617,
+    "pass_sec": 372.8
+  },
+  {
+    "pass": "win0*_5/8",
+    "global_step": 8892,
+    "train_loss": 0.2579,
+    "pass_sec": 377.2
+  },
+  {
+    "pass": "win0*_6/8",
+    "global_step": 9360,
+    "train_loss": 0.2545,
+    "pass_sec": 384.5
+  },
+  {
+    "pass": "win0*_7/8",
+    "global_step": 9828,
+    "train_loss": 0.2515,
+    "pass_sec": 387.0
+  },
+  {
+    "pass": "win0*_8/8",
+    "global_step": 10296,
+    "train_loss": 0.2491,
+    "pass_sec": 380.5
+  },
+  {
+    "pass": "win1*_1/8",
+    "global_step": 10764,
+    "train_loss": 0.2724,
+    "pass_sec": 388.9
+  },
+  {
+    "pass": "win1*_2/8",
+    "global_step": 11232,
+    "train_loss": 0.2643,
+    "pass_sec": 386.6
+  },
+  {
+    "pass": "win1*_3/8",
+    "global_step": 11700,
+    "train_loss": 0.2606,
+    "pass_sec": 376.0
+  },
+  {
+    "pass": "win1*_4/8",
+    "global_step": 12168,
+    "train_loss": 0.2576,
+    "pass_sec": 378.8
+  },
+  {
+    "pass": "win1*_5/8",
+    "global_step": 12636,
+    "train_loss": 0.256,
+    "pass_sec": 374.6
+  },
+  {
+    "pass": "win1*_6/8",
+    "global_step": 13104,
+    "train_loss": 0.2549,
+    "pass_sec": 385.8
+  },
+  {
+    "pass": "win1*_7/8",
+    "global_step": 13572,
+    "train_loss": 0.2541,
+    "pass_sec": 393.6
+  },
+  {
+    "pass": "win1*_8/8",
+    "global_step": 14040,
+    "train_loss": 0.2535,
+    "pass_sec": 388.4,
+    "val": {
+      "siglip_sum_cos": 0.8244,
+      "siglip_sum_r2": 0.6765,
+      "siglip_sum_loss": 0.2126,
+      "siglip_pat_cos": 0.4623,
+      "siglip_pat_r2": 0.2162,
+      "siglip_pat_loss": 0.4793,
+      "dino_cls_cos": 0.7222,
+      "dino_cls_r2": 0.5296,
+      "dino_cls_loss": 0.262,
+      "dino_pat_cos": 0.6408,
+      "dino_pat_r2": 0.4116,
+      "dino_pat_loss": 0.3341,
+      "dav2_pat_cos": 0.9385,
+      "dav2_pat_r2": 0.9361,
+      "dav2_pat_loss": 0.0538
+    },
+    "grads": {
+      "grad_norm_dav2": 0.0691,
+      "grad_norm_dinov2": 0.0812,
+      "grad_norm_siglip": 0.0949,
+      "grad_max_min_ratio": 1.3853,
+      "grad_cos_dav2_dinov2": 0.0033,
+      "grad_cos_dav2_siglip": 0.0127,
+      "grad_cos_dinov2_siglip": -0.0327
+    },
+    "zero_shot": {
+      "zs_cifar10_top1": 65.2,
+      "zs_pets37_top1": 55.4
+    }
+  }
+]

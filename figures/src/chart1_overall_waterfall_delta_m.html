@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}</style></head>
+<body data-size="1280x696">
+<svg width="1280" height="696" viewBox="0 0 1280 696" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, Noto Sans, sans-serif">
+<rect width="1280" height="696" fill="#ffffff"/>
+<text x="36" y="42" font-size="22" font-weight="700" fill="#0f172a">统一多任务小模型综合收益演进（架构 · 机制 · 数据单变量归因）</text>
+<text x="36" y="68" font-size="13.5" fill="#475569">指标：NYUv2 三任务综合相对增幅 Δm（以「3 套独立单任务 ViT-Small 全参微调 69.00M / 79.24 GFLOPs」为 0.00% 标尺）；统一模型均为 25.68M / 35.03 GFLOPs</text>
+<rect x="36" y="84" width="13" height="13" rx="3" fill="#dc2626"/>
+<text x="55" y="95" font-size="12" fill="#475569">无归一化负迁移</text>
+<rect x="170" y="84" width="13" height="13" rx="3" fill="#d97706"/>
+<text x="189" y="95" font-size="12" fill="#475569">6,000 图冻结 / 低秩</text>
+<rect x="332" y="84" width="13" height="13" rx="3" fill="#0d9488"/>
+<text x="351" y="95" font-size="12" fill="#475569">60,000 样本冻结即反超（0冲突/0漂移）</text>
+<rect x="600" y="84" width="13" height="13" rx="3" fill="#1d4ed8"/>
+<text x="619" y="95" font-size="12" fill="#475569">平衡联合微调反超</text>
+<rect x="745" y="84" width="13" height="13" rx="3" fill="#059669"/>
+<text x="764" y="95" font-size="12" fill="#475569">高频+中层对齐（当前最强）</text>
+<rect x="842.1" y="136" width="189.9" height="498" fill="#ecfdf5" opacity="0.55"/>
+<line x1="525.5" y1="136" x2="525.5" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="525.5" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">-20%</text>
+<line x1="604.6" y1="136" x2="604.6" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="604.6" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">-15%</text>
+<line x1="683.8" y1="136" x2="683.8" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="683.8" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">-10%</text>
+<line x1="762.9" y1="136" x2="762.9" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="762.9" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">-5%</text>
+<line x1="842.1" y1="136" x2="842.1" y2="634" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="842.1" y="654" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">0%</text>
+<line x1="921.2" y1="136" x2="921.2" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="921.2" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">+5%</text>
+<line x1="1000.3" y1="136" x2="1000.3" y2="634" stroke="#e2e8f0" stroke-width="1" />
+<text x="1000.3" y="654" text-anchor="middle" font-size="12" font-weight="400" fill="#64748b">+10%</text>
+<text x="842.1" y="128" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">3 套独立单任务上限 (0%)</text>
+<text x="1054" y="128" font-size="12.5" font-weight="700" fill="#64748b">核心观察</text>
+<text x="464" y="165" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">未蒸馏 ViT-Small 冻结骨干 + 3 独立轻量头</text>
+<text x="464" y="182" text-anchor="end" font-size="11" fill="#64748b">ImageNet-1k 初始底座 · 仅 NYUv2 795 图训头</text>
+<rect x="535.0" y="156" width="307.1" height="24" rx="4" fill="#94a3b8"/>
+<text x="544.0" y="173" text-anchor="start" font-size="12.5" font-weight="700" fill="#ffffff">-19.40%</text>
+<text x="1054" y="166" font-size="12" font-weight="500" fill="#475569">蒸馏前起跑线</text>
+<text x="1054" y="182" font-size="11" fill="#64748b">最差任务保留率 81.9%</text>
+<rect x="28" y="193" width="1224" height="49" rx="4" fill="#f8fafc" opacity="0.65"/>
+<text x="464" y="214" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">3 教师原始特征直接 MSE 蒸馏（6,000 图 · 无归一化）→ 冻结</text>
+<text x="464" y="231" text-anchor="end" font-size="11" fill="#64748b">SigLIP + DINOv2 + Depth-Anything-V2(24×24)</text>
+<rect x="543.1" y="205" width="299.0" height="24" rx="4" fill="#dc2626"/>
+<text x="552.1" y="222" text-anchor="start" font-size="12.5" font-weight="700" fill="#ffffff">-18.89%</text>
+<text x="1054" y="215" font-size="12" font-weight="700" fill="#dc2626">负迁移：分割反跌 -3.50</text>
+<text x="1054" y="231" font-size="11" fill="#64748b">最差任务保留率 77.3%</text>
+<text x="464" y="263" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">3 教师精确方差归一化（PHI-S）蒸馏（6,000 图）→ 冻结</text>
+<text x="464" y="280" text-anchor="end" font-size="11" fill="#64748b">精确正交归一化 + 双损失 + 多分辨率 · 0 冲突</text>
+<rect x="750.7" y="254" width="91.3" height="24" rx="4" fill="#d97706"/>
+<text x="743.7" y="271" text-anchor="end" font-size="13" font-weight="700" fill="#d97706">-5.77%</text>
+<text x="1054" y="264" font-size="12" font-weight="500" fill="#475569">相对无归一化 +13.12 pt</text>
+<text x="1054" y="280" font-size="11" fill="#64748b">最差任务保留率 92.1%</text>
+<rect x="28" y="291" width="1224" height="49" rx="4" fill="#f8fafc" opacity="0.65"/>
+<text x="464" y="312" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">6,000 图归一化底座冻结 + 顶层专属 LoRA (r=8)</text>
+<text x="464" y="329" text-anchor="end" font-size="11" fill="#64748b">仅增 7.4 万参/任务 · 0 冲突 · 0 零样本漂移</text>
+<rect x="777.0" y="303" width="65.1" height="24" rx="4" fill="#ea580c"/>
+<text x="770.0" y="320" text-anchor="end" font-size="13" font-weight="700" fill="#ea580c">-4.11%</text>
+<text x="1054" y="313" font-size="12" font-weight="500" fill="#475569">冻结保零样本高性价比方案</text>
+<text x="1054" y="329" font-size="11" fill="#64748b">最差任务保留率 93.5%</text>
+<text x="464" y="361" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">未蒸馏 ViT-Small 传统硬共享联合微调</text>
+<text x="464" y="378" text-anchor="end" font-size="11" fill="#64748b">无预蒸馏底座 · 3 任务等权联合微调</text>
+<rect x="842.1" y="352" width="4.0" height="24" rx="4" fill="#64748b"/>
+<text x="850.6" y="369" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">+0.10%</text>
+<text x="1054" y="362" font-size="12" font-weight="500" fill="#475569">无开放词表零样本能力</text>
+<text x="1054" y="378" font-size="11" fill="#64748b">最差任务保留率 96.4%</text>
+<rect x="28" y="389" width="1224" height="49" rx="4" fill="#f8fafc" opacity="0.65"/>
+<text x="464" y="410" text-anchor="end" font-size="13" font-weight="500" fill="#0f172a">6,000 图归一化底座 + 热身与逐任务梯度归一化联合微调</text>
+<text x="464" y="427" text-anchor="end" font-size="11" fill="#64748b">5 轮头热身 + 0.05× 低学习率解冻</text>
+<rect x="842.1" y="401" width="25.5" height="24" rx="4" fill="#2563eb"/>
+<text x="874.5" y="418" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">+1.61%</text>
+<text x="1054" y="411" font-size="12" font-weight="500" fill="#475569">首次单模型反超 3 套单任务</text>
+<text x="1054" y="427" font-size="11" fill="#64748b">最差任务保留率 98.7%</text>
+<text x="464" y="459" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">60,000 室内偏重样本 · 3 教师 24×24 网格 → 冻结骨干</text>
+<text x="464" y="476" text-anchor="end" font-size="11" fill="#64748b">10× 无标注扩容(70%室内+双裁剪) · 0 冲突</text>
+<rect x="842.1" y="450" width="41.6" height="24" rx="4" fill="#0d9488"/>
+<text x="890.7" y="467" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">+2.63%</text>
+<text x="1054" y="460" font-size="12" font-weight="700" fill="#475569">100% 冻结骨干即反超上限！</text>
+<text x="1054" y="476" font-size="11" fill="#64748b">最差任务保留率 97.0%</text>
+<rect x="28" y="487" width="1224" height="49" rx="4" fill="#f8fafc" opacity="0.65"/>
+<text x="464" y="508" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">60,000 样本 · 深度 48×48 高频 + DINOv2 中层对齐 → 冻结</text>
+<text x="464" y="525" text-anchor="end" font-size="11" fill="#64748b">4× 深度空间密度 + 学生第 7 层对齐 · 0 冲突</text>
+<rect x="842.1" y="499" width="54.5" height="24" rx="4" fill="#0f766e"/>
+<text x="903.5" y="516" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">+3.44%</text>
+<text x="1054" y="509" font-size="12" font-weight="500" fill="#475569">冻结态再涨 +0.81 pt</text>
+<text x="1054" y="525" font-size="11" fill="#64748b">最差任务保留率 98.5%</text>
+<text x="464" y="557" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">60,000 室内偏重样本 · 3 教师 24×24 网格 → 平衡联合微调</text>
+<text x="464" y="574" text-anchor="end" font-size="11" fill="#64748b">25.68M / 35.03G（省 62.8% 参 / 55.8% 算力）</text>
+<rect x="842.1" y="548" width="111.0" height="24" rx="4" fill="#1d4ed8"/>
+<text x="960.0" y="565" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">+7.01%</text>
+<text x="1054" y="558" font-size="12" font-weight="500" fill="#475569">三任务全员保留率 >101%</text>
+<text x="1054" y="574" font-size="11" fill="#64748b">最差任务保留率 101.4%</text>
+<rect x="28" y="585" width="1224" height="49" rx="4" fill="#f8fafc" opacity="0.65"/>
+<rect x="28" y="585" width="1224" height="49" rx="5" fill="#d1fae5" opacity="0.45"/>
+<text x="464" y="606" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">60,000 样本 · 深度 48×48 高频 + 中层对齐 → 平衡联合微调</text>
+<text x="464" y="623" text-anchor="end" font-size="11" fill="#64748b">当前最强单模型 · 分割 62.85% / 深度 0.1190 / 法线 19.41°</text>
+<rect x="842.1" y="597" width="124.1" height="24" rx="4" fill="#059669"/>
+<text x="973.2" y="614" text-anchor="start" font-size="13" font-weight="700" fill="#059669">+7.84%</text>
+<text x="1054" y="607" font-size="12" font-weight="700" fill="#059669">全员 >103% · 全场最强</text>
+<text x="1054" y="623" font-size="11" fill="#64748b">最差任务保留率 103.1%</text>
+<text x="36" y="682" font-size="11.5" fill="#64748b">评测统一口径：NYUv2 654 测试集，288×384 单尺度无测试增强，末轮权重；Δm 为分割 mIoU、深度 AbsRel、表面法线角误差三项相对增幅均值。</text>
+</svg>
+</body></html>

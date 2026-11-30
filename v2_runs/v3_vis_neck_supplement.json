@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Supplemental L4 real-inference visual generation and ConvNeXt-Tiny 5T single-shared-128-Neck normal-degradation verification",
+  "gpu": "NVIDIA L4 (24GB)",
+  "cu_spent": 3.89,
+  "neck_ablation_repro": {
+    "model": "OverSharedNeckConvNeXt (128-ch single shared 3x3x2 GroupNorm+GELU Neck on v1_4a_hybrid_5t backbone)",
+    "dataset": "tanganke/nyuv2",
+    "resolution": "288x384",
+    "protocol": "single-scale, no TTA, last.pt, eager bf16, bs=32, 30 epochs (first 3 ep backbone frozen), lr_head=1.5e-3, lr_bb=7e-5, seed=42",
+    "test_metrics": {
+      "seg_miou": 61.07,
+      "seg_pix_acc": 80.47,
+      "depth_absrel": 0.1189,
+      "depth_rmse": 0.4149,
+      "depth_delta1": 0.8697,
+      "norm_mean_deg": 22.16,
+      "norm_11_25": 33.58,
+      "norm_22_5": 62.34
+    },
+    "reference_independent_normal_head": {
+      "norm_mean_deg": 18.21,
+      "source": "experiments/v1_Phase2_单变量瀑布迭代与终局评测.md (v1_4a_hybrid_5t E4_joint_bal @ 288x384)"
+    }
+  }
+}

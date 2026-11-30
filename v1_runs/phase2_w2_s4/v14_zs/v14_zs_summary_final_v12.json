@@ -1,0 +1,320 @@
+{
+  "tag": "final_v12",
+  "stage1_ckpt": "/content/best_v12_student.pt",
+  "phis_stats": "/content/phis_stats_5t.pt",
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "torch_version": "2.14.1+cu130",
+  "total_sec": 1100.5,
+  "args": {
+    "stage1_ckpt": "/content/best_v12_student.pt",
+    "phis_stats": "/content/phis_stats_5t.pt",
+    "out_dir": "/content/outputs_p2_s4/v14_zs",
+    "tag": "final_v12",
+    "epochs": 60,
+    "batch_size": 16,
+    "alpha_zs": 0.35,
+    "lora_rank": 16,
+    "lr_head": 0.001,
+    "lr_backbone": 5e-05,
+    "lr_lora": 0.0003,
+    "n_replay": 2000,
+    "seed": 42,
+    "no_compile": false
+  },
+  "e0_st_full_ft_ref": {
+    "seg_miou": 60.39,
+    "depth_absrel": 0.1425,
+    "norm_mean_deg": 20.0
+  },
+  "stage2_test_metrics": {
+    "v14_zs_4pool": {
+      "seg_miou": 62.9370391368866,
+      "seg_pix_acc": 81.84097409248352,
+      "depth_absrel": 0.11509514264249747,
+      "depth_rmse": 0.3970130466790557,
+      "depth_delta1": 0.879162172248604,
+      "norm_mean_deg": 18.532372468295737,
+      "norm_11_25": 47.22328135430332,
+      "norm_22_5": 72.32950940396961,
+      "elapsed_sec": 367.2,
+      "steady_ms_per_step": 127.34,
+      "alpha_zs": 0.35,
+      "final_rep_cos": 0.9952,
+      "last_epoch_avg_rep_cos": 0.9958
+    },
+    "v14_zs_full_lora_unmerged": {
+      "seg_miou": 61.956632137298584,
+      "seg_pix_acc": 81.20896816253662,
+      "depth_absrel": 0.11697490732626996,
+      "depth_rmse": 0.3991576856520562,
+      "depth_delta1": 0.8775495377373497,
+      "norm_mean_deg": 18.67890075101036,
+      "norm_11_25": 46.83046852595736,
+      "norm_22_5": 72.09263350781879,
+      "elapsed_sec": 288.9,
+      "steady_ms_per_step": 80.66,
+      "lora_rank": 16,
+      "trainable_lora_params_M": 1.18
+    },
+    "v14_zs_full_lora_merged": {
+      "seg_miou": 61.971187591552734,
+      "seg_pix_acc": 81.20905756950378,
+      "depth_absrel": 0.11698395038587511,
+      "depth_rmse": 0.3991562165433843,
+      "depth_delta1": 0.877546129985328,
+      "norm_mean_deg": 18.678706768977012,
+      "norm_11_25": 46.82885700719373,
+      "norm_22_5": 72.09288289074203
+    }
+  },
+  "delta_m_vs_E0_st_full_ft": {
+    "v14_zs_4pool": {
+      "ret_seg_miou": 104.22,
+      "ret_depth_absrel": 123.81,
+      "ret_norm_mean_deg": 107.92,
+      "delta_m_pct": 10.26,
+      "worst_task": "seg_miou",
+      "worst_retention_pct": 104.22
+    },
+    "v14_zs_full_lora_unmerged": {
+      "ret_seg_miou": 102.59,
+      "ret_depth_absrel": 121.82,
+      "ret_norm_mean_deg": 107.07,
+      "delta_m_pct": 9.04,
+      "worst_task": "seg_miou",
+      "worst_retention_pct": 102.59
+    },
+    "v14_zs_full_lora_merged": {
+      "ret_seg_miou": 102.62,
+      "ret_depth_absrel": 121.81,
+      "ret_norm_mean_deg": 107.07,
+      "delta_m_pct": 9.04,
+      "worst_task": "seg_miou",
+      "worst_retention_pct": 102.62
+    }
+  },
+  "zero_shot_metrics": {
+    "frozen_stage1_baseline": {
+      "zs_cifar10_top1": 57.2,
+      "zs_pets37_top1": 43.5
+    },
+    "v14_zs_4pool": {
+      "zs_cifar10_top1": 51.6,
+      "zs_pets37_top1": 43.3
+    },
+    "v14_zs_full_lora_base": {
+      "zs_cifar10_top1": 57.2,
+      "zs_pets37_top1": 43.5
+    },
+    "v14_zs_full_lora_merged": {
+      "zs_cifar10_top1": 55.0,
+      "zs_pets37_top1": 45.2
+    }
+  },
+  "zero_shot_retention": {
+    "frozen_stage1_baseline": {
+      "delta_cifar10_pt": 0.0,
+      "delta_pets37_pt": 0.0,
+      "cifar10_retention_pct": 100.0,
+      "pets37_retention_pct": 100.0
+    },
+    "v14_zs_4pool": {
+      "delta_cifar10_pt": -5.6,
+      "delta_pets37_pt": -0.2,
+      "cifar10_retention_pct": 90.21,
+      "pets37_retention_pct": 99.54
+    },
+    "v14_zs_full_lora_base": {
+      "delta_cifar10_pt": 0.0,
+      "delta_pets37_pt": 0.0,
+      "cifar10_retention_pct": 100.0,
+      "pets37_retention_pct": 100.0
+    },
+    "v14_zs_full_lora_merged": {
+      "delta_cifar10_pt": -2.2,
+      "delta_pets37_pt": 1.7,
+      "cifar10_retention_pct": 96.15,
+      "pets37_retention_pct": 103.91
+    }
+  },
+  "latency_and_flops": {
+    "v14_zs_4pool": {
+      "hw": [
+        288,
+        384
+      ],
+      "flops": {
+        "params_M": 25.68,
+        "gflops": 35.03
+      },
+      "batches": {
+        "B1": {
+          "eager_fp32": {
+            "ms_per_batch": 14.945,
+            "ms_per_img": 14.945,
+            "fps": 66.9
+          },
+          "eager_fp16": {
+            "ms_per_batch": 14.224,
+            "ms_per_img": 14.224,
+            "fps": 70.3
+          },
+          "compile_fp16": {
+            "ms_per_batch": 1.651,
+            "ms_per_img": 1.651,
+            "fps": 605.8
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        },
+        "B16": {
+          "eager_fp32": {
+            "ms_per_batch": 26.723,
+            "ms_per_img": 1.67,
+            "fps": 598.7
+          },
+          "eager_fp16": {
+            "ms_per_batch": 20.491,
+            "ms_per_img": 1.281,
+            "fps": 780.8
+          },
+          "compile_fp16": {
+            "ms_per_batch": 7.581,
+            "ms_per_img": 0.474,
+            "fps": 2110.6
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        }
+      }
+    },
+    "v14_zs_full_lora": {
+      "remaining_lora_modules": 0,
+      "max_abs_diff_fp32": 4.423e-05,
+      "per_head_max_abs_diff_fp32": {
+        "seg": 4.423e-05,
+        "depth": 9.5e-07,
+        "normal": 6.91e-06
+      },
+      "merge_equiv_strict_1e4": true,
+      "merge_equiv_passed": true,
+      "flops_unmerged": {
+        "params_M": 26.86,
+        "gflops": 36.06
+      },
+      "flops_merged": {
+        "params_M": 25.68,
+        "gflops": 35.03
+      },
+      "params_eliminated_M": 1.18,
+      "latency_unmerged": {
+        "hw": [
+          288,
+          384
+        ],
+        "flops": {
+          "params_M": 26.86,
+          "gflops": 36.06
+        },
+        "batches": {
+          "B1": {
+            "eager_fp32": {
+              "ms_per_batch": 20.847,
+              "ms_per_img": 20.847,
+              "fps": 48.0
+            },
+            "eager_fp16": {
+              "ms_per_batch": 22.021,
+              "ms_per_img": 22.021,
+              "fps": 45.4
+            },
+            "compile_fp16": {
+              "ms_per_batch": 2.287,
+              "ms_per_img": 2.287,
+              "fps": 437.3
+            },
+            "cudagraph_fp16": {
+              "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+            }
+          },
+          "B16": {
+            "eager_fp32": {
+              "ms_per_batch": 33.317,
+              "ms_per_img": 2.082,
+              "fps": 480.2
+            },
+            "eager_fp16": {
+              "ms_per_batch": 27.062,
+              "ms_per_img": 1.691,
+              "fps": 591.2
+            },
+            "compile_fp16": {
+              "ms_per_batch": 9.445,
+              "ms_per_img": 0.59,
+              "fps": 1693.9
+            },
+            "cudagraph_fp16": {
+              "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+            }
+          }
+        }
+      },
+      "latency_merged": {
+        "hw": [
+          288,
+          384
+        ],
+        "flops": {
+          "params_M": 25.68,
+          "gflops": 35.03
+        },
+        "batches": {
+          "B1": {
+            "eager_fp32": {
+              "ms_per_batch": 15.043,
+              "ms_per_img": 15.043,
+              "fps": 66.5
+            },
+            "eager_fp16": {
+              "ms_per_batch": 14.815,
+              "ms_per_img": 14.815,
+              "fps": 67.5
+            },
+            "compile_fp16": {
+              "ms_per_batch": 1.894,
+              "ms_per_img": 1.894,
+              "fps": 528.0
+            },
+            "cudagraph_fp16": {
+              "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+            }
+          },
+          "B16": {
+            "eager_fp32": {
+              "ms_per_batch": 26.687,
+              "ms_per_img": 1.668,
+              "fps": 599.5
+            },
+            "eager_fp16": {
+              "ms_per_batch": 20.469,
+              "ms_per_img": 1.279,
+              "fps": 781.7
+            },
+            "compile_fp16": {
+              "ms_per_batch": 7.641,
+              "ms_per_img": 0.478,
+              "fps": 2094.0
+            },
+            "cudagraph_fp16": {
+              "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+            }
+          }
+        }
+      },
+      "layers_merged": 48,
+      "base_weight_max_abs_diff_vs_stage1": 0.0
+    }
+  }
+}

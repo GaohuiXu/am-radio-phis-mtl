@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}</style></head>
+<body data-size="1280x740">
+<svg width="1280" height="740" viewBox="0 0 1280 740" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, Noto Sans, sans-serif">
+<rect width="1280" height="740" fill="#ffffff"/>
+
+    <defs>
+      <filter id="sh" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+      </filter>
+      <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#2563eb"/>
+      </marker>
+      <marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+      <marker id="a-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#ea580c"/>
+      </marker>
+      <marker id="a-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+      </marker>
+    </defs>
+    
+<text x="36" y="44" font-size="25" font-weight="800" fill="#0f172a">多教师表征聚合蒸馏 · 结构与核心机制简图</text>
+<text x="36" y="70" font-size="14" fill="#64748b">把多个异构大专家“无标注浓缩”进 1 个端侧小模型，单次前向同时输出 4 项感知能力</text>
+<rect x="36" y="90" width="1208" height="266" rx="16" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.6"/>
+<rect x="54" y="106" width="380" height="30" rx="7" fill="#2563eb"/>
+<text x="70" y="126" font-size="14.5" font-weight="700" fill="#ffffff">Stage 1 · 无标注多教师表征聚合（6 万无标注图）</text>
+<text x="452" y="126" font-size="13" fill="#334155">零人工标注 · 70% 室内场景偏重</text>
+<rect x="54" y="150" width="334" height="190" rx="12" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5" filter="url(#sh)"/>
+<text x="70" y="174" font-size="14.5" font-weight="700" fill="#1e40af">异构大教师池（1,068M ~ 1,357M）</text>
+<rect x="68" y="186" width="306" height="31" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1" />
+<text x="80" y="206" font-size="13" font-weight="700" fill="#1e40af">SigLIP-SO400M</text>
+<text x="362" y="206" text-anchor="end" font-size="12" fill="#334155">开放语义 / 零样本</text>
+<rect x="68" y="222" width="306" height="31" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1" />
+<text x="80" y="242" font-size="13" font-weight="700" fill="#1e40af">DINOv2-Large</text>
+<text x="362" y="242" text-anchor="end" font-size="12" fill="#334155">稠密结构 + 中层特征</text>
+<rect x="68" y="258" width="306" height="31" rx="7" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.1" />
+<text x="80" y="278" font-size="13" font-weight="700" fill="#115e59">Depth-Anything-V2</text>
+<text x="362" y="278" text-anchor="end" font-size="12" fill="#334155">48×48 高频 3D 几何</text>
+<rect x="68" y="296" width="306" height="31" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="80" y="316" font-size="13" font-weight="700" fill="#5b21b6">+ 热插拔新专家</text>
+<text x="362" y="316" text-anchor="end" font-size="12" fill="#334155">SAM2.1 边界 / DSINE 法线</text>
+<path d="M 388 245 L 434 245" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#a-blue)"/>
+<rect x="438" y="150" width="346" height="190" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#sh)"/>
+<text x="611" y="178" text-anchor="middle" font-size="16" font-weight="800" fill="#1e40af">核心机制：精确 PHI-S 方差归一化</text>
+<rect x="456" y="192" width="310" height="44" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+<text x="611" y="211" text-anchor="middle" font-size="12.5" font-weight="700" fill="#dc2626">痛点：跨教师方差差 8,234× ~ 49,877×</text>
+<text x="611" y="229" text-anchor="middle" font-size="11.5" fill="#334155">直接蒸馏 → 梯度失衡 981×、语义反跌</text>
+<rect x="456" y="246" width="310" height="80" rx="8" fill="#ffffff" stroke="#5eead4" stroke-width="1.2"/>
+<text x="611" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">正交各向同性归一化 + 双损失 + 多分辨率</text>
+<text x="611" y="290" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">梯度倍比压至 1.4× ~ 2.1×（降近 500 倍）</text>
+<text x="611" y="313" text-anchor="middle" font-size="11.5" fill="#64748b">→ 异构新专家零调权热插拔，无损逆变换</text>
+<path d="M 786 245 L 852 245" stroke="#059669" stroke-width="3" fill="none" marker-end="url(#a-green)" marker-start="url(#a-green)"/>
+<text x="819" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">表征对齐</text>
+<rect x="856" y="150" width="370" height="190" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" filter="url(#sh)"/>
+<rect x="856" y="150" width="370" height="36" rx="12" fill="#0d9488"/>
+<rect x="856" y="176" width="370" height="10" fill="#0d9488"/>
+<text x="1041" y="174" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">统一轻量学生骨干：ViT-Small（21.7M）</text>
+<rect x="874" y="198" width="334" height="58" rx="8" fill="#ffffff" stroke="#5eead4"/>
+<text x="1041" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">每教师配独立 2 层 MLP 适配器吸收差异</text>
+<text x="1041" y="242" text-anchor="middle" font-size="12" fill="#115e59">训练结束丢弃所有空间适配器 → 推理零开销</text>
+<rect x="874" y="268" width="334" height="56" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4" stroke-dasharray="5 3"/>
+<text x="1041" y="290" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">与学生架构解耦 · 支持端侧替换</text>
+<text x="1041" y="312" text-anchor="middle" font-size="12" fill="#334155">同套流程可无痛切换 ConvNeXt 等端侧卷积骨干</text>
+<path d="M 640 356 L 640 400" stroke="#0d9488" stroke-width="3.6" fill="none" marker-end="url(#a-teal)"/>
+<rect x="420" y="365" width="440" height="28" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+<text x="640" y="384" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">丢弃空间适配器 · 仅迁移统一学生骨干 + 零样本适配器</text>
+<rect x="36" y="406" width="1208" height="274" rx="16" fill="#f8fafc" stroke="#5eead4" stroke-width="1.6"/>
+<rect x="54" y="422" width="398" height="30" rx="7" fill="#0d9488"/>
+<text x="70" y="442" font-size="14.5" font-weight="700" fill="#ffffff">Stage 2 · 多任务读出与分组解耦解码（795 张真值）</text>
+<text x="468" y="442" font-size="13" fill="#334155">按任务物理特性“平滑组共享 + 法线独立”，单次前向同帧输出 4 能力</text>
+<rect x="54" y="466" width="280" height="198" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" filter="url(#sh)"/>
+<text x="194" y="494" text-anchor="middle" font-size="15.5" font-weight="800" fill="#115e59">统一学生骨干</text>
+<text x="194" y="516" text-anchor="middle" font-size="12.5" fill="#334155">一次前向抽出 4 层多尺度金字塔</text>
+<line x1="74" y1="530" x2="314" y2="530" stroke="#cbd5e1" stroke-width="1"/>
+<text x="194" y="550" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">三种下游适配模式（按需选择）</text>
+<rect x="68" y="560" width="252" height="27" rx="6" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.1"/>
+<text x="80" y="578" font-size="12" font-weight="700" fill="#115e59">冻结骨干</text>
+<text x="308" y="578" text-anchor="end" font-size="11.5" fill="#334155">0 冲突 · 已反超 +3.44%</text>
+<rect x="68" y="594" width="252" height="27" rx="6" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.1"/>
+<text x="80" y="612" font-size="12" font-weight="700" fill="#5b21b6">LoRA 解耦</text>
+<text x="308" y="612" text-anchor="end" font-size="11.5" fill="#334155">保零样本 0 漂移</text>
+<rect x="68" y="628" width="252" height="27" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1"/>
+<text x="80" y="646" font-size="12" font-weight="700" fill="#1e40af">平衡联合微调</text>
+<text x="308" y="646" text-anchor="end" font-size="11.5" fill="#334155">全员 >103% (+7.84%)</text>
+<path d="M 334 508 L 386 508" stroke="#2563eb" stroke-width="2.8" fill="none" marker-end="url(#a-blue)"/>
+<path d="M 334 576 L 386 576" stroke="#ea580c" stroke-width="2.8" fill="none" marker-end="url(#a-orange)"/>
+<path d="M 334 636 L 386 636" stroke="#059669" stroke-width="2.8" fill="none" marker-end="url(#a-green)"/>
+<rect x="390" y="466" width="486" height="72" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" filter="url(#sh)"/>
+<text x="408" y="491" font-size="14.5" font-weight="800" fill="#1e40af">平滑渐变组：语义 + 深度 共享 FPN Neck → 双轻头</text>
+<text x="408" y="514" font-size="12.5" fill="#334155">两者均偏区域平滑与整体轮廓 · 共享省算力且实测零掉点</text>
+<text x="408" y="531" font-size="11" fill="#2563eb">（前期实测若把 3 个头硬合为 1 个共享 Neck 会独伤法线 +1.64°，故拆出法线）</text>
+<rect x="390" y="548" width="486" height="58" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6" filter="url(#sh)"/>
+<text x="408" y="572" font-size="14.5" font-weight="800" fill="#9a3412">突变方向组：3D 法线 物理独立 FPN + 独立预测头</text>
+<text x="408" y="594" font-size="12.5" fill="#334155">隔离平滑干扰，完整保留墙角 / 桌沿 90° 朝向突变 + 深度几何一致性</text>
+<rect x="390" y="616" width="486" height="48" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" filter="url(#sh)"/>
+<text x="408" y="638" font-size="14" font-weight="800" fill="#065f46">零样本直通：SigLIP 适配器 → PHI-S 逆变换 → 冻结文本匹配</text>
+<text x="408" y="655" font-size="11.5" fill="#334155">100% 来自 Stage 1 预蒸馏，零下游分类标注，支持任意自由文本查询</text>
+<path d="M 876 488 L 934 488" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#a-blue)"/>
+<path d="M 876 520 L 934 536" stroke="#0d9488" stroke-width="2.5" fill="none" marker-end="url(#a-teal)"/>
+<path d="M 876 584 L 934 584" stroke="#ea580c" stroke-width="2.5" fill="none" marker-end="url(#a-orange)"/>
+<path d="M 876 640 L 934 640" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#a-green)"/>
+<rect x="938" y="466" width="288" height="44" rx="9" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#sh)"/>
+<text x="954" y="493" font-size="14" font-weight="700" fill="#1e40af">1. 语义分割</text>
+<text x="1210" y="493" text-anchor="end" font-size="14.5" font-weight="800" fill="#0f172a">62.85% mIoU</text>
+<rect x="938" y="516" width="288" height="44" rx="9" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#sh)"/>
+<text x="954" y="543" font-size="14" font-weight="700" fill="#115e59">2. 米制深度</text>
+<text x="1210" y="543" text-anchor="end" font-size="14.5" font-weight="800" fill="#0f172a">0.1190 AbsRel</text>
+<rect x="938" y="566" width="288" height="44" rx="9" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5" filter="url(#sh)"/>
+<text x="954" y="593" font-size="14" font-weight="700" fill="#9a3412">3. 3D 表面法线</text>
+<text x="1210" y="593" text-anchor="end" font-size="14.5" font-weight="800" fill="#0f172a">19.41° 角误差</text>
+<rect x="938" y="616" width="288" height="44" rx="9" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5" filter="url(#sh)"/>
+<text x="954" y="643" font-size="14" font-weight="700" fill="#065f46">4. 开放词表零样本</text>
+<text x="1210" y="643" text-anchor="end" font-size="14.5" font-weight="800" fill="#0f172a">67.5% / 55.4%</text>
+<rect x="36" y="694" width="1208" height="34" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+<text x="640" y="716" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065f46">实测结论：单一 25.7M 小模型（省 62.8% 参数 / 55.8% 算力），冻结即反超 3 套独立单任务 +3.44%，平衡微调反超 +7.84%（三任务全员 &gt;103%）</text>
+</svg>
+</body></html>

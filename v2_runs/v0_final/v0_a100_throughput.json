@@ -1,0 +1,71 @@
+{
+  "gpu": "NVIDIA L4",
+  "vram_gb": 23.66,
+  "batch_size": 16,
+  "coco_prep_timings": {
+    "dl_ann_sec": 15.9,
+    "unzip_ann_sec": 4.4,
+    "dl_train_sec": 1583.1,
+    "unzip_train_sec": 111.9
+  },
+  "split_counts": {
+    "total_train2017": 118287,
+    "train_pool": 115787,
+    "heldout_val": 2500,
+    "train_nonempty_imgs": 114792,
+    "steps_per_epoch": 7174
+  },
+  "ckpt_loaded": "/content/drive/MyDrive/multi_teacher_distill/phase2_ckpts/v1_4a_hybrid_5t/student_last.pt",
+  "d1_5t_frozen_1ep": {
+    "hw": [
+      384,
+      512
+    ],
+    "epoch_sec": 1033.1,
+    "img_per_sec": 111.1,
+    "peak_vram_gb": 1.15,
+    "avg_loss": 1.3333,
+    "eval_2500_sec": 57.5,
+    "heldout_2500_ep1_metrics": {
+      "AP": 23.49,
+      "AP50": 41.06,
+      "AP75": 23.55,
+      "AP_S": 9.46,
+      "AP_M": 27.5,
+      "AP_L": 36.61,
+      "person_AP": 34.06,
+      "person_AP50": 63.73,
+      "num_dets": 250000
+    }
+  },
+  "throughput_probes": {
+    "unfrozen_ft_384x512": {
+      "img_per_sec": 66.7,
+      "est_sec_per_epoch": 1721.0,
+      "est_12ep_min": 344.2,
+      "peak_vram_gb": 5.27
+    },
+    "d3_joint_shared_384x512": {
+      "img_per_sec": 31.9,
+      "est_sec_per_epoch": 3593.6,
+      "est_12ep_min": 718.7,
+      "peak_vram_gb": 11.55
+    },
+    "unfrozen_ft_480x640_B24": {
+      "img_per_sec": 42.3,
+      "est_sec_per_epoch": 2715.2,
+      "est_12ep_min": 543.0,
+      "peak_vram_gb": 11.86
+    }
+  },
+  "calibrated_step1_budget": {
+    "frozen_12ep_min_each": 206.6,
+    "unfrozen_384_12ep_min": 344.2,
+    "d3_joint_384_12ep_min": 718.7,
+    "res288_12ep_min_est": 223.7,
+    "res480_12ep_min": 543.0,
+    "step1_total_hours": 41.49,
+    "step1_est_a100_cu_at_7_66": 317.8
+  },
+  "total_elapsed_sec": 3082.5
+}

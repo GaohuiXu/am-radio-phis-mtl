@@ -1,0 +1,330 @@
+{
+  "tag": "final_v12",
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "torch_version": "2.14.1+cu130",
+  "total_sec": 1391.4,
+  "args": {
+    "stage1_ckpt": "/content/best_v12_student.pt",
+    "phis_stats": "/content/phis_stats_5t.pt",
+    "out_dir": "/content/outputs_p2_s4/v13",
+    "tag": "final_v12",
+    "epochs": 60,
+    "batch_size": 16,
+    "lr_head": 0.001,
+    "lr_backbone": 5e-05,
+    "seed": 42,
+    "no_compile": false,
+    "use_edge_refine": false,
+    "skip_zs": false,
+    "skip_latency": false
+  },
+  "reference_288x384_baselines": {
+    "E0_st_full_ft": {
+      "seg_miou": 60.38699746131897,
+      "depth_absrel": 0.1424528473378686,
+      "norm_mean_deg": 19.997107821006765
+    },
+    "v1_E4_joint_bal": {
+      "seg_miou": 60.39794087409973,
+      "depth_absrel": 0.13373346598277763,
+      "norm_mean_deg": 20.258436849212178
+    }
+  },
+  "flops_comparison": {
+    "v1_3x_independent_heads_288x384": {
+      "params_M": 25.68,
+      "gflops": 35.03
+    },
+    "v13_decoupled_highres_288x384": {
+      "params_M": 24.42,
+      "gflops": 31.75
+    },
+    "v13_decoupled_highres_384x512": {
+      "params_M": 24.42,
+      "gflops": 61.16
+    },
+    "params_saved_vs_v1_pct": 4.91,
+    "gflops_delta_vs_v1_288_pct": -9.36
+  },
+  "geo_calibration": {
+    "288x384": {
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "signs": [
+        -1.0,
+        -1.0,
+        1.0
+      ],
+      "gt_cos": 0.9082,
+      "geo_consist_enabled": true,
+      "top5_scores": {
+        "perm=(0, 2, 1)_signs=(-1.0, -1.0, 1.0)": 0.9082,
+        "perm=(0, 2, 1)_signs=(1.0, -1.0, 1.0)": 0.4517,
+        "perm=(1, 2, 0)_signs=(-1.0, -1.0, 1.0)": 0.4377,
+        "perm=(1, 2, 0)_signs=(1.0, -1.0, 1.0)": 0.4368,
+        "perm=(1, 2, 0)_signs=(-1.0, -1.0, -1.0)": 0.4355
+      }
+    },
+    "384x512": {
+      "perm": [
+        0,
+        2,
+        1
+      ],
+      "signs": [
+        -1.0,
+        -1.0,
+        1.0
+      ],
+      "gt_cos": 0.8936,
+      "geo_consist_enabled": true,
+      "top5_scores": {
+        "perm=(0, 2, 1)_signs=(-1.0, -1.0, 1.0)": 0.8936,
+        "perm=(0, 2, 1)_signs=(1.0, -1.0, 1.0)": 0.4463,
+        "perm=(1, 2, 0)_signs=(-1.0, -1.0, 1.0)": 0.431,
+        "perm=(1, 2, 0)_signs=(1.0, -1.0, 1.0)": 0.43,
+        "perm=(1, 2, 0)_signs=(-1.0, -1.0, -1.0)": 0.4292
+      }
+    }
+  },
+  "canonical_288x384_table": {
+    "protocol": "288x384 single-scale, no TTA, last.pt",
+    "test_metrics": {
+      "v13_arch_288x384": {
+        "seg_miou": 62.22047805786133,
+        "seg_pix_acc": 81.17151260375977,
+        "depth_absrel": 0.11681744114236639,
+        "depth_rmse": 0.4001784280899468,
+        "depth_delta1": 0.8772709969230372,
+        "norm_mean_deg": 18.494835855765313,
+        "norm_11_25": 47.249403426328804,
+        "norm_22_5": 72.42899740662278,
+        "elapsed_sec": 301.5,
+        "steady_ms_per_step": 56.46,
+        "out_hw": [
+          288,
+          384
+        ],
+        "use_edge_refine": false,
+        "decoupled_normal": true,
+        "use_dice": false,
+        "use_geo_consist": false
+      },
+      "v13_arch_loss_288x384": {
+        "seg_miou": 62.3387336730957,
+        "seg_pix_acc": 81.10026121139526,
+        "depth_absrel": 0.11632164799257977,
+        "depth_rmse": 0.40008665932291143,
+        "depth_delta1": 0.8786503693088956,
+        "norm_mean_deg": 18.439907941083064,
+        "norm_11_25": 47.34109742344351,
+        "norm_22_5": 72.48616923096762,
+        "elapsed_sec": 212.1,
+        "steady_ms_per_step": 70.78,
+        "out_hw": [
+          288,
+          384
+        ],
+        "use_edge_refine": false,
+        "decoupled_normal": true,
+        "use_dice": true,
+        "use_geo_consist": true,
+        "nyu_normal_perm": [
+          0,
+          2,
+          1
+        ],
+        "nyu_normal_signs": [
+          -1.0,
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "delta_m_vs_E0_st_full_ft": {
+      "v13_arch_288x384": {
+        "ret_seg_miou": 103.04,
+        "ret_depth_absrel": 121.94,
+        "ret_norm_mean_deg": 108.12,
+        "delta_m_pct": 9.51,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 103.04
+      },
+      "v13_arch_loss_288x384": {
+        "ret_seg_miou": 103.23,
+        "ret_depth_absrel": 122.46,
+        "ret_norm_mean_deg": 108.44,
+        "delta_m_pct": 9.79,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 103.23
+      }
+    },
+    "delta_m_vs_v1_E4_joint_bal": {
+      "v13_arch_288x384": {
+        "ret_seg_miou": 103.02,
+        "ret_depth_absrel": 114.48,
+        "ret_norm_mean_deg": 109.54,
+        "delta_m_pct": 8.12,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 103.02
+      },
+      "v13_arch_loss_288x384": {
+        "ret_seg_miou": 103.21,
+        "ret_depth_absrel": 114.97,
+        "ret_norm_mean_deg": 109.86,
+        "delta_m_pct": 8.4,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 103.21
+      }
+    },
+    "zero_shot_metrics": {
+      "stage1_frozen": {
+        "zs_cifar10_top1": 57.2,
+        "zs_pets37_top1": 43.5
+      },
+      "v13_arch_288x384": {
+        "zs_cifar10_top1": 46.4,
+        "zs_pets37_top1": 43.3
+      },
+      "v13_arch_loss_288x384": {
+        "zs_cifar10_top1": 47.0,
+        "zs_pets37_top1": 43.5
+      }
+    },
+    "latency_288x384": {
+      "B1": {
+        "eager_fp32": {
+          "ms_per_batch": 12.142,
+          "ms_per_img": 12.142,
+          "fps": 82.4
+        },
+        "eager_fp16": {
+          "ms_per_batch": 11.779,
+          "ms_per_img": 11.779,
+          "fps": 84.9
+        },
+        "compile_fp16": {
+          "ms_per_batch": 1.534,
+          "ms_per_img": 1.534,
+          "fps": 651.8
+        }
+      },
+      "B16": {
+        "eager_fp32": {
+          "ms_per_batch": 21.907,
+          "ms_per_img": 1.369,
+          "fps": 730.4
+        },
+        "eager_fp16": {
+          "ms_per_batch": 16.513,
+          "ms_per_img": 1.032,
+          "fps": 968.9
+        },
+        "compile_fp16": {
+          "ms_per_batch": 6.547,
+          "ms_per_img": 0.409,
+          "fps": 2443.9
+        }
+      }
+    }
+  },
+  "high_res_384x512_table": {
+    "protocol": "384x512 high-resolution single-scale, no TTA, last.pt (SEPARATE TABLE; never mix with 288x384)",
+    "test_metrics": {
+      "v13_full_384x512": {
+        "seg_miou": 63.53499889373779,
+        "seg_pix_acc": 81.99736475944519,
+        "depth_absrel": 0.11240785333701048,
+        "depth_rmse": 0.39031102363623976,
+        "depth_delta1": 0.88537524116798,
+        "norm_mean_deg": 17.7437198209863,
+        "norm_11_25": 48.57763934721525,
+        "norm_22_5": 74.00516819771485,
+        "elapsed_sec": 458.2,
+        "steady_ms_per_step": 111.99,
+        "out_hw": [
+          384,
+          512
+        ],
+        "use_edge_refine": false,
+        "decoupled_normal": true,
+        "use_dice": true,
+        "use_geo_consist": true,
+        "nyu_normal_perm": [
+          0,
+          2,
+          1
+        ],
+        "nyu_normal_signs": [
+          -1.0,
+          -1.0,
+          1.0
+        ]
+      }
+    },
+    "delta_m_vs_288_E0_st_ref_cross_res_note": {
+      "ret_seg_miou": 105.21,
+      "ret_depth_absrel": 126.73,
+      "ret_norm_mean_deg": 112.7,
+      "delta_m_pct": 12.52,
+      "worst_task": "seg_miou",
+      "worst_retention_pct": 105.21
+    },
+    "zero_shot_metrics": {
+      "v13_full_384x512": {
+        "zs_cifar10_top1": 41.1,
+        "zs_pets37_top1": 42.2
+      }
+    },
+    "flops_384x512": {
+      "params_M": 24.42,
+      "gflops": 61.16
+    },
+    "latency_384x512": {
+      "B1": {
+        "eager_fp32": {
+          "ms_per_batch": 12.133,
+          "ms_per_img": 12.133,
+          "fps": 82.4
+        },
+        "eager_fp16": {
+          "ms_per_batch": 12.053,
+          "ms_per_img": 12.053,
+          "fps": 83.0
+        },
+        "compile_fp16": {
+          "ms_per_batch": 1.858,
+          "ms_per_img": 1.858,
+          "fps": 538.3
+        }
+      },
+      "B16": {
+        "eager_fp32": {
+          "ms_per_batch": 39.102,
+          "ms_per_img": 2.444,
+          "fps": 409.2
+        },
+        "eager_fp16": {
+          "ms_per_batch": 22.318,
+          "ms_per_img": 1.395,
+          "fps": 716.9
+        },
+        "compile_fp16": {
+          "ms_per_batch": 11.764,
+          "ms_per_img": 0.735,
+          "fps": 1360.1
+        }
+      }
+    }
+  },
+  "demo_png": "/content/outputs_p2_s4/v13/demo_v13_384x512_final_v12.png",
+  "demo_zs_tags": [
+    "ZS: hallway corridor | television and cabinet",
+    "ZS: living room with sofa | dining table",
+    "ZS: kitchen counters | television and cabinet",
+    "ZS: wooden floor | television and cabinet"
+  ]
+}

@@ -1,0 +1,30 @@
+# Core GPU runtime dependencies (Python >= 3.10, PyTorch >= 2.5)
+# Install PyTorch matching your CUDA version first, then: pip install -r requirements.txt
+torch
+torchvision
+numpy
+pillow
+matplotlib
+timm
+transformers>=4.56.0
+datasets
+sentencepiece
+protobuf
+geffnet
+
+# Detection, 17-keypoint pose, and face 5-point training & evaluation
+onnxruntime-gpu
+onnx
+onnxconverter-common
+ultralytics
+pycocotools
+opencv-python-headless
+scipy
+requests
+
+# Notes:
+# 1. Headless Docker containers without libGL.so.1: ultralytics pulls GUI `opencv-python`.
+#    Install system libs (`apt-get install -y libgl1 libglib2.0-0`) OR run after pip install:
+#      pip uninstall -y opencv-python && pip install --force-reinstall opencv-python-headless
+# 2. Optional (only needed for v2_code/v0_audit_and_bench.py ONNX->PyTorch parity/CKA audit):
+#    onnx2torch

@@ -1,0 +1,2 @@
+# Optional: local CLI controller for scheduling jobs on Google Colab GPUs
+google-colab-cli==0.8.0

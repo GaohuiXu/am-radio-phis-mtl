@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#ffffff;overflow:hidden;}</style></head>
+<body data-size="1360x780">
+<svg width="1360" height="780" viewBox="0 0 1360 780" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, Noto Sans, sans-serif">
+<rect width="1360" height="780" fill="#ffffff"/>
+<text x="36" y="40" font-size="22" font-weight="700" fill="#0f172a">四大下游能力逐项实测对比：语义分割 · 单目深度 · 3D 法线 · 开放词表零样本</text>
+<text x="36" y="64" font-size="13.5" fill="#475569">红虚线 = 3 套独立单任务全参微调上限（69.00M / 79.24 GFLOPs）；所有统一单模型均为 25.68M / 35.03 GFLOPs（省 62.8% 参数 / 55.8% 算力）</text>
+<rect x="36" y="84" width="636" height="324" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="54" y="112" font-size="15.5" font-weight="700" fill="#0f172a">① 13 类语义分割 mIoU（↑ 越高越好）</text>
+<text x="54" y="131" font-size="11.5" fill="#64748b">无归一化反跌 -3.50；6万样本冻结态即达 60.80% 反超单任务上限，精调达 62.85%</text>
+<line x1="92" y1="354.0" x2="652" y2="354.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="358.0" text-anchor="end" font-size="11" fill="#64748b">42.0%</text>
+<line x1="92" y1="304.0" x2="652" y2="304.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="308.0" text-anchor="end" font-size="11" fill="#64748b">48.1%</text>
+<line x1="92" y1="254.0" x2="652" y2="254.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="258.0" text-anchor="end" font-size="11" fill="#64748b">54.2%</text>
+<line x1="92" y1="204.0" x2="652" y2="204.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="208.0" text-anchor="end" font-size="11" fill="#64748b">60.4%</text>
+<line x1="92" y1="154.0" x2="652" y2="154.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="158.0" text-anchor="end" font-size="11" fill="#64748b">66.5%</text>
+<line x1="92" y1="203.9" x2="652" y2="203.9" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="6 4"/>
+<rect x="107.4" y="287.2" width="39.2" height="66.8" rx="4" fill="#94a3b8"/>
+<text x="127.0" y="281.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">50.2%</text>
+<text x="127.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">未蒸馏</text>
+<text x="127.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="177.4" y="315.8" width="39.2" height="38.2" rx="4" fill="#dc2626"/>
+<text x="197.0" y="309.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">46.7%</text>
+<text x="197.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">无归一化</text>
+<text x="197.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="247.4" y="233.8" width="39.2" height="120.2" rx="4" fill="#d97706"/>
+<text x="267.0" y="227.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">56.7%</text>
+<text x="267.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="267.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="317.4" y="203.8" width="39.2" height="150.2" rx="4" fill="#2563eb"/>
+<text x="337.0" y="197.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">60.4%</text>
+<text x="337.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="337.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="387.4" y="201.3" width="39.2" height="152.7" rx="4" fill="#0d9488"/>
+<text x="407.0" y="195.3" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">60.7%</text>
+<text x="407.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="407.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="457.4" y="200.5" width="39.2" height="153.5" rx="4" fill="#0f766e"/>
+<text x="477.0" y="194.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">60.8%</text>
+<text x="477.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·48+中层</text>
+<text x="477.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="527.4" y="183.9" width="39.2" height="170.1" rx="4" fill="#1d4ed8"/>
+<text x="547.0" y="177.9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">62.8%</text>
+<text x="547.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="547.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="597.4" y="183.8" width="39.2" height="170.2" rx="4" fill="#059669"/>
+<text x="617.0" y="177.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">62.9%</text>
+<text x="617.0" y="370" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">6万·48+中层</text>
+<text x="617.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="98.0" y="180.9" width="186" height="19" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+<text x="191.0" y="194.4" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">红虚线：3套单任务上限 60.39%</text>
+<rect x="688" y="84" width="636" height="324" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="706" y="112" font-size="15.5" font-weight="700" fill="#0f172a">② 单目米制深度相对误差 AbsRel（↓ 越低越好；柱内为精度 δ1%）</text>
+<text x="706" y="131" font-size="11.5" fill="#64748b">6万样本扩容直降至 0.1203，叠加 48×48 高频+中层后首次跌破 0.12 大关（0.1190 / δ1 87.6%）</text>
+<line x1="744" y1="354.0" x2="1304" y2="354.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="736" y="358.0" text-anchor="end" font-size="11" fill="#64748b">0.105</text>
+<line x1="744" y1="304.0" x2="1304" y2="304.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="736" y="308.0" text-anchor="end" font-size="11" fill="#64748b">0.125</text>
+<line x1="744" y1="254.0" x2="1304" y2="254.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="736" y="258.0" text-anchor="end" font-size="11" fill="#64748b">0.145</text>
+<line x1="744" y1="204.0" x2="1304" y2="204.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="736" y="208.0" text-anchor="end" font-size="11" fill="#64748b">0.165</text>
+<line x1="744" y1="154.0" x2="1304" y2="154.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="736" y="158.0" text-anchor="end" font-size="11" fill="#64748b">0.185</text>
+<line x1="744" y1="260.2" x2="1304" y2="260.2" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="6 4"/>
+<rect x="759.4" y="181.8" width="39.2" height="172.2" rx="4" fill="#94a3b8"/>
+<text x="779.0" y="175.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.174</text>
+<text x="779.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 74.3</text>
+<text x="779.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">未蒸馏</text>
+<text x="779.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="829.4" y="188.2" width="39.2" height="165.8" rx="4" fill="#dc2626"/>
+<text x="849.0" y="182.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">0.171</text>
+<text x="849.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 75.6</text>
+<text x="849.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">无归一化</text>
+<text x="849.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="899.4" y="250.7" width="39.2" height="103.3" rx="4" fill="#d97706"/>
+<text x="919.0" y="244.7" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.146</text>
+<text x="919.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 81.1</text>
+<text x="919.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="919.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="969.4" y="282.2" width="39.2" height="71.8" rx="4" fill="#2563eb"/>
+<text x="989.0" y="276.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.134</text>
+<text x="989.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 84.2</text>
+<text x="989.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="989.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="1039.4" y="297.8" width="39.2" height="56.2" rx="4" fill="#0d9488"/>
+<text x="1059.0" y="291.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.128</text>
+<text x="1059.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 85.1</text>
+<text x="1059.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="1059.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="1109.4" y="300.2" width="39.2" height="53.8" rx="4" fill="#0f766e"/>
+<text x="1129.0" y="294.2" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.127</text>
+<text x="1129.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 85.4</text>
+<text x="1129.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·48+中层</text>
+<text x="1129.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="1179.4" y="315.8" width="39.2" height="38.2" rx="4" fill="#1d4ed8"/>
+<text x="1199.0" y="309.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">0.120</text>
+<text x="1199.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 87.3</text>
+<text x="1199.0" y="370" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="1199.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="1249.4" y="319.0" width="39.2" height="35.0" rx="4" fill="#059669"/>
+<text x="1269.0" y="313.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">0.119</text>
+<text x="1269.0" y="348.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#ffffff">δ1 87.6</text>
+<text x="1269.0" y="370" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">6万·48+中层</text>
+<text x="1269.0" y="385" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="1114.0" y="237.2" width="186" height="19" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+<text x="1207.0" y="250.8" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">红虚线：3套单任务上限 0.1425</text>
+<rect x="36" y="424" width="636" height="324" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="54" y="452" font-size="15.5" font-weight="700" fill="#0f172a">③ 3D 表面法线平均角误差（↓ 越低越好，当前仍无专用法线教师）</text>
+<text x="54" y="471" font-size="11.5" fill="#64748b">6万样本打破 20° 壁垒（19.72°）；48×48 高频+中层在冻结与精调态均稳定再降 -0.31°~-0.32°</text>
+<line x1="92" y1="694.0" x2="652" y2="694.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="698.0" text-anchor="end" font-size="11" fill="#64748b">18.2°</text>
+<line x1="92" y1="644.0" x2="652" y2="644.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="648.0" text-anchor="end" font-size="11" fill="#64748b">19.9°</text>
+<line x1="92" y1="594.0" x2="652" y2="594.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="598.0" text-anchor="end" font-size="11" fill="#64748b">21.5°</text>
+<line x1="92" y1="544.0" x2="652" y2="544.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="548.0" text-anchor="end" font-size="11" fill="#64748b">23.1°</text>
+<line x1="92" y1="494.0" x2="652" y2="494.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="84" y="498.0" text-anchor="end" font-size="11" fill="#64748b">24.8°</text>
+<line x1="92" y1="639.5" x2="652" y2="639.5" stroke="#dc2626" stroke-width="1.7" stroke-dasharray="6 4"/>
+<rect x="107.4" y="523.1" width="39.2" height="170.9" rx="4" fill="#94a3b8"/>
+<text x="127.0" y="517.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">23.8°</text>
+<text x="127.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">未蒸馏</text>
+<text x="127.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="177.4" y="556.4" width="39.2" height="137.6" rx="4" fill="#dc2626"/>
+<text x="197.0" y="550.4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">22.7°</text>
+<text x="197.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">无归一化</text>
+<text x="197.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="247.4" y="587.6" width="39.2" height="106.4" rx="4" fill="#d97706"/>
+<text x="267.0" y="581.6" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">21.7°</text>
+<text x="267.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="267.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="317.4" y="631.6" width="39.2" height="62.4" rx="4" fill="#2563eb"/>
+<text x="337.0" y="625.6" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">20.3°</text>
+<text x="337.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6千图PHI-S</text>
+<text x="337.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="387.4" y="620.4" width="39.2" height="73.6" rx="4" fill="#0d9488"/>
+<text x="407.0" y="614.4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">20.6°</text>
+<text x="407.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="407.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="457.4" y="630.1" width="39.2" height="63.9" rx="4" fill="#0f766e"/>
+<text x="477.0" y="624.1" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">20.3°</text>
+<text x="477.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·48+中层</text>
+<text x="477.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">冻结</text>
+<rect x="527.4" y="647.9" width="39.2" height="46.1" rx="4" fill="#1d4ed8"/>
+<text x="547.0" y="662.9" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">19.7°</text>
+<text x="547.0" y="710" text-anchor="middle" font-size="10.2" font-weight="500" fill="#0f172a">6万·24网格</text>
+<text x="547.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="597.4" y="657.3" width="39.2" height="36.7" rx="4" fill="#059669"/>
+<text x="617.0" y="672.3" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">19.4°</text>
+<text x="617.0" y="710" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f172a">6万·48+中层</text>
+<text x="617.0" y="725" text-anchor="middle" font-size="10.2" fill="#64748b">平衡精调</text>
+<rect x="462.0" y="498.0" width="186" height="19" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+<text x="555.0" y="511.5" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">红虚线：3套单任务上限 20.00°</text>
+<rect x="688" y="424" width="636" height="324" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="706" y="452" font-size="15.5" font-weight="700" fill="#0f172a">④ 开放词表零样本 Top-1 准确率（↑ 零下游分类训练）</text>
+<text x="706" y="471" font-size="11.5" fill="#64748b">实心柱 = 预蒸馏冻结态（0漂移）；虚框柱 = 无正则联合解冻微调后（暴露 -6~-9 pt 漂移）</text>
+<rect x="742" y="481" width="11" height="11" rx="2" fill="#2563eb"/>
+<text x="758" y="490" font-size="10.8" fill="#475569">CIFAR-10 冻结</text>
+<rect x="870" y="481" width="11" height="11" rx="2" fill="#ffffff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="886" y="490" font-size="10.8" fill="#475569">CIFAR-10 解冻后</text>
+<rect x="1012" y="481" width="11" height="11" rx="2" fill="#7c3aed"/>
+<text x="1028" y="490" font-size="10.8" fill="#475569">Pets-37 冻结</text>
+<rect x="1132" y="481" width="11" height="11" rx="2" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="3 2"/>
+<text x="1148" y="490" font-size="10.8" fill="#475569">Pets-37 解冻后</text>
+<line x1="740" y1="696.0" x2="1304" y2="696.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="732" y="700.0" text-anchor="end" font-size="11" fill="#64748b">0%</text>
+<line x1="740" y1="648.5" x2="1304" y2="648.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="732" y="652.5" text-anchor="end" font-size="11" fill="#64748b">20%</text>
+<line x1="740" y1="601.0" x2="1304" y2="601.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="732" y="605.0" text-anchor="end" font-size="11" fill="#64748b">40%</text>
+<line x1="740" y1="553.5" x2="1304" y2="553.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="732" y="557.5" text-anchor="end" font-size="11" fill="#64748b">60%</text>
+<line x1="740" y1="506.0" x2="1304" y2="506.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="732" y="510.0" text-anchor="end" font-size="11" fill="#64748b">80%</text>
+<rect x="779.5" y="650.9" width="25" height="45.1" rx="3" fill="#2563eb"/>
+<text x="792.0" y="645.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">19.0</text>
+<rect x="816.5" y="689.4" width="25" height="6.6" rx="3" fill="#7c3aed"/>
+<text x="829.0" y="684.4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">2.8</text>
+<text x="810.5" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">直接MSE</text>
+<text x="810.5" y="727" text-anchor="middle" font-size="10.5" fill="#64748b">(无归一化)</text>
+<rect x="895.5" y="551.1" width="25" height="144.9" rx="3" fill="#2563eb"/>
+<text x="908.0" y="546.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">61.0</text>
+<rect x="924.5" y="567.5" width="25" height="128.5" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="937.0" y="562.5" text-anchor="middle" font-size="10" fill="#64748b">54.1</text>
+<rect x="957.5" y="641.4" width="25" height="54.6" rx="3" fill="#7c3aed"/>
+<text x="970.0" y="636.4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">23.0</text>
+<rect x="986.5" y="642.8" width="25" height="53.2" rx="3" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="999.0" y="637.8" text-anchor="middle" font-size="10" fill="#64748b">22.4</text>
+<text x="951.5" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">6,000图</text>
+<text x="951.5" y="727" text-anchor="middle" font-size="10.5" fill="#64748b">精确PHI-S</text>
+<rect x="1036.5" y="541.1" width="25" height="154.9" rx="3" fill="#2563eb"/>
+<text x="1049.0" y="536.1" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">65.2</text>
+<rect x="1065.5" y="555.6" width="25" height="140.4" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="1078.0" y="550.6" text-anchor="middle" font-size="10" fill="#64748b">59.1</text>
+<rect x="1098.5" y="564.4" width="25" height="131.6" rx="3" fill="#7c3aed"/>
+<text x="1111.0" y="559.4" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">55.4</text>
+<rect x="1127.5" y="566.1" width="25" height="129.9" rx="3" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="1140.0" y="561.1" text-anchor="middle" font-size="10" fill="#64748b">54.7</text>
+<text x="1092.5" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">60,000样本</text>
+<text x="1092.5" y="727" text-anchor="middle" font-size="10.5" fill="#64748b">24×24扩容</text>
+<rect x="1177.5" y="535.7" width="25" height="160.3" rx="3" fill="#2563eb"/>
+<text x="1190.0" y="530.7" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">67.5</text>
+<rect x="1206.5" y="557.8" width="25" height="138.2" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="1219.0" y="552.8" text-anchor="middle" font-size="10" fill="#64748b">58.2</text>
+<rect x="1239.5" y="565.6" width="25" height="130.4" rx="3" fill="#7c3aed"/>
+<text x="1252.0" y="560.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c3aed">54.9</text>
+<rect x="1268.5" y="571.1" width="25" height="124.9" rx="3" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="1281.0" y="566.1" text-anchor="middle" font-size="10" fill="#64748b">52.6</text>
+<text x="1233.5" y="712" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">60,000样本</text>
+<text x="1233.5" y="727" text-anchor="middle" font-size="10.5" fill="#64748b">48高频+中层</text>
+<text x="36" y="768" font-size="11.5" fill="#64748b">注：Pets-37 随机猜测为 2.7%、SigLIP 教师上限 96.8%；60,000 样本扩容后 Pets-37 从 23.0% 跃升至 55.4%（2.41×），相对无归一化提升 19.8×。</text>
+</svg>
+</body></html>

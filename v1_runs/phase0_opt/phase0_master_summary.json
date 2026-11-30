@@ -1,0 +1,362 @@
+{
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "torch_version": "2.14.1+cu130",
+  "total_sec": 1513.2,
+  "flops_comparison": {
+    "v1_3x_independent_heads": {
+      "params_M": 25.68,
+      "gflops": 35.03
+    },
+    "p0_shared_neck": {
+      "params_M": 23.15,
+      "gflops": 28.46
+    },
+    "params_saved_vs_v1_pct": 9.85,
+    "gflops_saved_vs_v1_pct": 18.76,
+    "params_saved_vs_3x_st_pct": 66.45,
+    "gflops_saved_vs_3x_st_pct": 64.08
+  },
+  "training_speedup": {
+    "v1_legacy_actual_60ep_sec": 717.5,
+    "v1_legacy_same_gpu_ms_per_step": 158.02,
+    "P0_B0_total_60ep_sec": 275.9,
+    "P0_B0_steady_ms_per_step": 74.55,
+    "P0_B0_step_speedup_x": 2.12,
+    "P0_B0_wallclock_speedup_x": 2.6,
+    "P0_C0_total_60ep_sec": 176.4,
+    "P0_C0_steady_ms_per_step": 49.06,
+    "P0_C0_step_speedup_x": 3.22,
+    "P0_C0_wallclock_speedup_x": 4.07
+  },
+  "legacy_speed_probe": {
+    "legacy_ms_per_step": 158.02,
+    "legacy_est_60ep_sec": 464.6
+  },
+  "stage2_test_metrics": {
+    "v1_E4_joint_bal_ref": {
+      "seg_miou": 60.39794087409973,
+      "seg_pix_acc": 80.07943034172058,
+      "depth_absrel": 0.13373346598277763,
+      "depth_rmse": 0.448691563014317,
+      "depth_delta1": 0.8422760601164004,
+      "norm_mean_deg": 20.258436849212178,
+      "norm_11_25": 42.7020747065059,
+      "norm_22_5": 68.53975234034431
+    },
+    "P0_B0_fast_train": {
+      "seg_miou": 60.0790798664093,
+      "seg_pix_acc": 79.88101840019226,
+      "depth_absrel": 0.132920951357493,
+      "depth_rmse": 0.4489084288751313,
+      "depth_delta1": 0.8445106434325377,
+      "norm_mean_deg": 20.450938968532974,
+      "norm_11_25": 42.31550749985207,
+      "norm_22_5": 67.97795417077393,
+      "elapsed_sec": 275.9,
+      "steady_ms_per_step": 74.55
+    },
+    "P0_C0_shared_neck": {
+      "seg_miou": 60.33790111541748,
+      "seg_pix_acc": 80.03765344619751,
+      "depth_absrel": 0.13272011555184465,
+      "depth_rmse": 0.4526502251830123,
+      "depth_delta1": 0.83836237490405,
+      "norm_mean_deg": 22.09252308484845,
+      "norm_11_25": 35.91978727699781,
+      "norm_22_5": 63.06216691694663,
+      "elapsed_sec": 176.4,
+      "steady_ms_per_step": 49.06
+    },
+    "P0_A0a_zs_anchor_nyu": {
+      "seg_miou": 59.985148906707764,
+      "seg_pix_acc": 79.87377643585205,
+      "depth_absrel": 0.13215558761474464,
+      "depth_rmse": 0.45226928533627353,
+      "depth_delta1": 0.8399333702599693,
+      "norm_mean_deg": 22.08426847852094,
+      "norm_11_25": 35.97859903081904,
+      "norm_22_5": 63.1228222103525,
+      "elapsed_sec": 171.0,
+      "steady_ms_per_step": 60.28,
+      "final_nyu_anchor_cos": 0.9695
+    },
+    "P0_A0b_zs_anchor_replay": {
+      "seg_miou": 60.51979064941406,
+      "seg_pix_acc": 80.2337646484375,
+      "depth_absrel": 0.13075859936392817,
+      "depth_rmse": 0.44861810619085574,
+      "depth_delta1": 0.8440476169735649,
+      "norm_mean_deg": 22.11705355717671,
+      "norm_11_25": 35.97508715104522,
+      "norm_22_5": 63.08744771619933,
+      "elapsed_sec": 221.8,
+      "steady_ms_per_step": 79.1,
+      "final_nyu_anchor_cos": 0.9645,
+      "final_replay_anchor_cos": 0.9771
+    }
+  },
+  "zero_shot_metrics": {
+    "E3_stage1_frozen": {
+      "zs_cifar10_top1": 60.9,
+      "zs_pets37_top1": 23.1
+    },
+    "v1_E4_joint_bal_no_anchor": {
+      "zs_cifar10_top1": 54.1,
+      "zs_pets37_top1": 22.4
+    },
+    "P0_B0_fast_train": {
+      "zs_cifar10_top1": 50.2,
+      "zs_pets37_top1": 22.9
+    },
+    "P0_C0_shared_neck": {
+      "zs_cifar10_top1": 53.6,
+      "zs_pets37_top1": 22.7
+    },
+    "P0_A0a_zs_anchor_nyu": {
+      "zs_cifar10_top1": 53.3,
+      "zs_pets37_top1": 21.5
+    },
+    "P0_A0b_zs_anchor_replay": {
+      "zs_cifar10_top1": 51.0,
+      "zs_pets37_top1": 22.0
+    }
+  },
+  "delta_m_vs_E0_init_frozen": {
+    "v1_E4_joint_bal_ref": {
+      "ret_seg_miou": 120.36,
+      "ret_depth_absrel": 130.04,
+      "ret_norm_mean_deg": 117.69,
+      "delta_m_pct": 19.5,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 117.69
+    },
+    "P0_B0_fast_train": {
+      "ret_seg_miou": 119.73,
+      "ret_depth_absrel": 130.84,
+      "ret_norm_mean_deg": 116.58,
+      "delta_m_pct": 19.17,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 116.58
+    },
+    "P0_C0_shared_neck": {
+      "ret_seg_miou": 120.24,
+      "ret_depth_absrel": 131.04,
+      "ret_norm_mean_deg": 107.92,
+      "delta_m_pct": 17.09,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 107.92
+    },
+    "P0_A0a_zs_anchor_nyu": {
+      "ret_seg_miou": 119.54,
+      "ret_depth_absrel": 131.6,
+      "ret_norm_mean_deg": 107.96,
+      "delta_m_pct": 16.97,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 107.96
+    },
+    "P0_A0b_zs_anchor_replay": {
+      "ret_seg_miou": 120.6,
+      "ret_depth_absrel": 133.0,
+      "ret_norm_mean_deg": 107.8,
+      "delta_m_pct": 17.55,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 107.8
+    }
+  },
+  "delta_m_vs_E0_st_full_ft": {
+    "v1_E4_joint_bal_ref": {
+      "ret_seg_miou": 100.02,
+      "ret_depth_absrel": 106.52,
+      "ret_norm_mean_deg": 98.71,
+      "delta_m_pct": 1.61,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 98.71
+    },
+    "P0_B0_fast_train": {
+      "ret_seg_miou": 99.49,
+      "ret_depth_absrel": 107.17,
+      "ret_norm_mean_deg": 97.78,
+      "delta_m_pct": 1.3,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 97.78
+    },
+    "P0_C0_shared_neck": {
+      "ret_seg_miou": 99.92,
+      "ret_depth_absrel": 107.33,
+      "ret_norm_mean_deg": 90.52,
+      "delta_m_pct": -1.24,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 90.52
+    },
+    "P0_A0a_zs_anchor_nyu": {
+      "ret_seg_miou": 99.33,
+      "ret_depth_absrel": 107.79,
+      "ret_norm_mean_deg": 90.55,
+      "delta_m_pct": -1.29,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 90.55
+    },
+    "P0_A0b_zs_anchor_replay": {
+      "ret_seg_miou": 100.22,
+      "ret_depth_absrel": 108.94,
+      "ret_norm_mean_deg": 90.41,
+      "delta_m_pct": -0.72,
+      "worst_task": "norm_mean_deg",
+      "worst_retention_pct": 90.41
+    }
+  },
+  "inference_benchmarks": {
+    "modes": {
+      "v1_3x_independent_heads": {
+        "B1": {
+          "eager_fp32": {
+            "ms_per_batch": 14.246,
+            "ms_per_img": 14.246,
+            "fps": 70.2
+          },
+          "eager_bf16": {
+            "ms_per_batch": 19.773,
+            "ms_per_img": 19.773,
+            "fps": 50.6
+          },
+          "eager_fp16": {
+            "ms_per_batch": 13.928,
+            "ms_per_img": 13.928,
+            "fps": 71.8
+          },
+          "compile_fp16": {
+            "ms_per_batch": 1.952,
+            "ms_per_img": 1.952,
+            "fps": 512.3
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        },
+        "B16": {
+          "eager_fp32": {
+            "ms_per_batch": 23.045,
+            "ms_per_img": 1.44,
+            "fps": 694.3
+          },
+          "eager_bf16": {
+            "ms_per_batch": 24.994,
+            "ms_per_img": 1.562,
+            "fps": 640.1
+          },
+          "eager_fp16": {
+            "ms_per_batch": 18.803,
+            "ms_per_img": 1.175,
+            "fps": 850.9
+          },
+          "compile_fp16": {
+            "ms_per_batch": 7.775,
+            "ms_per_img": 0.486,
+            "fps": 2057.9
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        }
+      },
+      "p0_shared_neck": {
+        "B1": {
+          "eager_fp32": {
+            "ms_per_batch": 10.261,
+            "ms_per_img": 10.261,
+            "fps": 97.5
+          },
+          "eager_bf16": {
+            "ms_per_batch": 13.944,
+            "ms_per_img": 13.944,
+            "fps": 71.7
+          },
+          "eager_fp16": {
+            "ms_per_batch": 10.237,
+            "ms_per_img": 10.237,
+            "fps": 97.7
+          },
+          "compile_fp16": {
+            "ms_per_batch": 1.379,
+            "ms_per_img": 1.379,
+            "fps": 725.1
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        },
+        "B16": {
+          "eager_fp32": {
+            "ms_per_batch": 17.217,
+            "ms_per_img": 1.076,
+            "fps": 929.3
+          },
+          "eager_bf16": {
+            "ms_per_batch": 18.175,
+            "ms_per_img": 1.136,
+            "fps": 880.3
+          },
+          "eager_fp16": {
+            "ms_per_batch": 13.158,
+            "ms_per_img": 0.822,
+            "fps": 1216.0
+          },
+          "compile_fp16": {
+            "ms_per_batch": 5.585,
+            "ms_per_img": 0.349,
+            "fps": 2864.9
+          },
+          "cudagraph_fp16": {
+            "error": "Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True."
+          }
+        }
+      }
+    },
+    "precision_parity_p0": {
+      "fp32": {
+        "seg_miou": 60.511887073516846,
+        "seg_pix_acc": 80.23965358734131,
+        "depth_absrel": 0.1307598750480089,
+        "depth_rmse": 0.4483826100507278,
+        "depth_delta1": 0.8441436754009866,
+        "norm_mean_deg": 22.115588858663223,
+        "norm_11_25": 35.97362873445601,
+        "norm_22_5": 63.08964796806661
+      },
+      "bf16": {
+        "seg_miou": 60.50476431846619,
+        "seg_pix_acc": 80.21708130836487,
+        "depth_absrel": 0.13080543906795322,
+        "depth_rmse": 0.44876787646329,
+        "depth_delta1": 0.8438906565889579,
+        "norm_mean_deg": 22.116260424778353,
+        "norm_11_25": 35.975481744278234,
+        "norm_22_5": 63.08578095438308
+      },
+      "fp16": {
+        "seg_miou": 60.51120162010193,
+        "seg_pix_acc": 80.23796081542969,
+        "depth_absrel": 0.13077193482092578,
+        "depth_rmse": 0.4483795000257295,
+        "depth_delta1": 0.844132259738737,
+        "norm_mean_deg": 22.115927893169026,
+        "norm_11_25": 35.973199417018485,
+        "norm_22_5": 63.08899925679153
+      }
+    },
+    "lora_static_merge": {
+      "lora_params_eliminated": 73728,
+      "layers_merged": 8,
+      "max_abs_diff_fp32": 0.00758362,
+      "unmerged_b1_fp16_ms": 7.516,
+      "merged_b1_fp16_ms": 5.963,
+      "latency_saved_pct": 20.67
+    }
+  },
+  "demo_zs_tags_P0_A0b": [
+    "ZS: office desk and chair | kitchen counters",
+    "ZS: living room with sofa | window with curtains",
+    "ZS: kitchen counters | television and cabinet",
+    "ZS: bedroom with a bed | window with curtains"
+  ]
+}

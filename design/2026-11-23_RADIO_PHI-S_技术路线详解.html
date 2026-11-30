@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>多教师蒸馏技术路线详解：AM-RADIO → PHI-S → RADIOv2.5 / C-RADIO</title>
+<style>
+  :root {
+    --bg: #f8f9f7;
+    --bg-elev: #ffffff;
+    --bg-soft: #f1f3ef;
+    --bg-code: #141923;
+    --ink: #161b22;
+    --ink-muted: #4b5563;
+    --ink-faint: #6b7280;
+    --border: #e2e6df;
+    --border-strong: #cbd2c6;
+    --accent: #0c7c59;       /* NVIDIA-inspired deep emerald */
+    --accent-bright: #10a374;
+    --accent-soft: #e6f5ef;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --violet: #6d28d9;
+    --violet-soft: #f5f3ff;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-md: 0 6px 20px rgba(16, 24, 40, 0.06);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: "PingFang SC", "Noto Sans CJK SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, Menlo, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0d1117;
+    --bg-elev: #151b23;
+    --bg-soft: #1c2430;
+    --bg-code: #090d13;
+    --ink: #ecf2f8;
+    --ink-muted: #a6b2c2;
+    --ink-faint: #7c8a9e;
+    --border: #263040;
+    --border-strong: #37455b;
+    --accent: #34d399;
+    --accent-bright: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --blue: #60a5fa;
+    --blue-soft: rgba(59, 130, 246, 0.14);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(244, 63, 94, 0.14);
+    --violet: #a78bfa;
+    --violet-soft: rgba(139, 92, 246, 0.14);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.72;
+    font-size: 15px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* Layout */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    line-height: 1.35;
+    margin: 0 0 4px 0;
+    font-weight: 700;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .toc {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+  }
+  .toc-group {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 12px 0 4px 10px;
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .toc a:hover {
+    background: var(--bg-soft);
+    color: var(--ink);
+  }
+  .toc a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toc-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.7;
+    min-width: 18px;
+  }
+
+  .sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .theme-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-soft);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Main content */
+  .main {
+    padding: 36px 48px 96px;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--bg-elev) 0%, var(--accent-soft) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 34px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .pill-green { background: var(--accent-soft); color: var(--accent); border-color: rgba(16,185,129,0.28); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(59,130,246,0.28); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.28); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(244,63,94,0.28); }
+  .pill-violet { background: var(--violet-soft); color: var(--violet); border-color: rgba(139,92,246,0.28); }
+
+  .hero h2 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+  .hero .subtitle {
+    margin: 0 0 20px 0;
+    font-size: 15.5px;
+    color: var(--ink-muted);
+    max-width: 820px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .kpi-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi-label { font-size: 12px; color: var(--ink-faint); font-weight: 600; margin-bottom: 4px; }
+  .kpi-val { font-size: 17px; font-weight: 700; color: var(--ink); }
+  .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+
+  /* Sections */
+  section {
+    margin-bottom: 48px;
+    scroll-margin-top: 24px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .sec-head h3 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  h4 {
+    font-size: 16px;
+    margin: 22px 0 10px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Cards & grids */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Callouts */
+  .callout {
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 14px 0 18px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+  .callout.rose { border-left-color: var(--rose); background: var(--rose-soft); }
+  .callout.blue { border-left-color: var(--blue); background: var(--blue-soft); }
+  .callout-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    margin: 14px 0 18px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-soft);
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(16, 185, 129, 0.04); }
+
+  /* Code & Math */
+  code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--bg-soft);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+  pre {
+    background: var(--bg-code);
+    color: #e6edf3;
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin: 12px 0 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .math-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 12px 0 16px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .math-box .m-label {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Interactive Pipeline SVG */
+  .svg-stage {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+  .svg-stage svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .arch-node {
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .arch-node:hover rect {
+    stroke-width: 2.5;
+    filter: drop-shadow(0 3px 8px rgba(12, 124, 89, 0.2));
+  }
+  .arch-node.selected rect {
+    stroke-width: 2.8;
+    stroke: var(--accent) !important;
+  }
+  .node-inspector {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 12px;
+  }
+  .node-inspector h5 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .tab-btn.active { color: #052e16; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  /* PHI-S Interactive Lab */
+  .lab-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin: 16px 0;
+  }
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mode-pill {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-pill.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .slider-group input[type="range"] { width: 150px; accent-color: var(--accent); }
+  .bars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  .bar-panel {
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .bar-panel h5 { margin: 0 0 10px; font-size: 13.5px; display: flex; justify-content: space-between; }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+    padding-top: 10px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .bar-fill {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 5px 5px 0 0;
+    transition: height 0.3s ease, background 0.3s ease;
+  }
+  .bar-val { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); }
+  .bar-ch { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; }
+  .lab-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lab-metric {
+    background: var(--bg-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .lab-metric strong { display: block; font-size: 15px; margin-top: 2px; font-family: var(--font-mono); }
+
+  /* Evolution Timeline */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 20px;
+  }
+  .tl-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-size: 12.5px;
+  }
+  .tl-year { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 700; }
+  .tl-title { font-size: 14px; font-weight: 700; margin: 3px 0 6px; color: var(--ink); }
+  .tl-desc { color: var(--ink-muted); line-height: 1.5; margin: 0; }
+
+  /* CU Calculator */
+  .calc-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 90px 110px;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .calc-row:last-child { border-bottom: none; }
+  .progress-track {
+    height: 12px;
+    background: var(--bg-soft);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin: 8px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    transition: width 0.25s ease;
+  }
+
+  /* Details / Accordion */
+  details {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14.5px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  summary::after { content: "＋"; font-family: var(--font-mono); color: var(--accent); font-size: 16px; }
+  details[open] summary::after { content: "－"; }
+  details[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { padding: 24px 18px 64px; }
+    .hero-grid, .grid-2, .grid-3, .grid-4, .bars-grid, .timeline, .lab-metrics { grid-template-columns: 1fr; }
+    .calc-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">v1 · Technical Blueprint</div>
+      <h1>多教师表征聚合蒸馏路线详解</h1>
+      <p>AM-RADIO → PHI-S → RADIOv2.5 / C-RADIO<br/>7 天 Colab 原型与报告蓝图</p>
+    </div>
+
+    <nav class="toc" id="toc">
+      <div class="toc-group">总体定位</div>
+      <a href="#sec-overview" class="active"><span class="toc-num">01</span>主线演进与核心直觉</a>
+      <a href="#sec-arch"><span class="toc-num">02</span>交互式全链路架构图</a>
+      <a href="#sec-clean-start"><span class="toc-num">03</span>能否彻底抛弃 v0 重新开始？</a>
+
+      <div class="toc-group">核心模块逐环节拆解</div>
+      <a href="#sec-models"><span class="toc-num">04</span>模型与数据集（原论文 vs 落地）</a>
+      <a href="#sec-phis"><span class="toc-num">05</span>PHI-S 分布平衡与交互演示</a>
+      <a href="#sec-adaptors"><span class="toc-num">06</span>Adaptor、损失函数与多分辨率</a>
+      <a href="#sec-stage2"><span class="toc-num">07</span>Stage 2 读出与防梯度冲突</a>
+
+      <div class="toc-group">落地与执行</div>
+      <a href="#sec-colab"><span class="toc-num">08</span>本机直连 Colab 与 CU 算力账</a>
+      <a href="#sec-plan"><span class="toc-num">09</span>7 天原型交付排期与拍板项</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle" type="button">🌙 切换深色 / 浅色模式</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-meta">
+        <span class="pill pill-green">NVIDIA RADIO 视觉多教师主线</span>
+        <span class="pill pill-blue">无标签表征聚合 + 解耦读出</span>
+        <span class="pill pill-amber">Colab 400 CU · 7 天原型</span>
+      </div>
+      <h2>从“硬标签混训失败”转向表征聚合蒸馏：<br/>AM-RADIO → PHI-S → RADIOv2.5 完整路线</h2>
+      <p class="subtitle">
+        这份文档将 NVIDIA 视觉多教师蒸馏主线的<strong>数学原理、模型与数据集选型、每一步工程实现、与 v0 历史包袱的切割方案、以及本机直连 Google Colab 的 7 天排期</strong>全部摊开讲清，作为重新出发的统一蓝图。
+      </p>
+      <div class="hero-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">核心范式切换</div>
+          <div class="kpi-val">硬伪标签 → 无标签特征聚合</div>
+          <div class="kpi-sub">Stage 1 零任务标签、零漏检毒害、零检测头损失冲突</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">两把杀手锏</div>
+          <div class="kpi-val">Per-Teacher Adaptor + PHI-S</div>
+          <div class="kpi-sub">分别根治“输出空间不对齐”与“多教师方差/梯度碾压”</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">算力与周期</div>
+          <div class="kpi-val">Colab L4/A100 · ~100–150 CU</div>
+          <div class="kpi-sub">单账号 200 CU 可跑通，双账号 400 CU 留足消融余量</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Evolution & Core Intuition -->
+    <section id="sec-overview">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h3>主线演进与核心直觉：NVIDIA RADIO 到底做对了什么？</h3>
+      </div>
+
+      <p>
+        在传统多任务学习里，我们把检测、分割、深度、姿态的<strong>输出标签损失</strong>硬加在一起反传到共享骨干，结果立刻撞上两堵墙：
+        ① <strong>输出空间物理异构</strong>（框、掩码、关键点、逐像素深度无法统一分布）；
+        ② <strong>梯度量级与优化节奏打架</strong>（如检测头、姿态头、深度头梯度相差数倍到数十倍）。
+      </p>
+      <p>
+        NVIDIA Research 提出的 <strong>Agglomerative Vision Foundation Model（聚合式视觉基础模型，AM-RADIO 系列）</strong>彻底换了思路：
+        <strong>先别在输出标签层打架，而是先在中间表征层（Feature Space），把多个异构大教师的视觉能力“汇总压缩”进一个统一的轻量视觉骨干；对齐完成后，再以极低冲突的方式接出多个下游任务头。</strong>
+      </p>
+
+      <div class="timeline">
+        <div class="tl-card">
+          <div class="tl-year">CVPR 2024 · arXiv:2312.06709</div>
+          <div class="tl-title">AM-RADIO</div>
+          <p class="tl-desc">奠基之作：用 Per-Teacher MLP 适配器 + Cosine/Smooth-L1 将 CLIP、DINOv2、SAM 同时蒸馏进单一学生骨干，单次前向兼具多教师能力。</p>
+        </div>
+        <div class="tl-card">
+          <div class="tl-year">2024.10 · arXiv:2410.01680</div>
+          <div class="tl-title">PHI-S 分布平衡</div>
+          <p class="tl-desc">发现多教师特征方差可差 4–5 个数量级；提出 PCA + Hadamard 正交旋转 + 统一标量缩放，实现各向同性标准化且保几何。</p>
+        </div>
+        <div class="tl-card">
+          <div class="tl-year">CVPR 2025 · arXiv:2412.07679</div>
+          <div class="tl-title">RADIOv2.5</div>
+          <p class="tl-desc">融合 PHI-S，提出同步多分辨率训练解决“模式切换”问题，推出 98M 的 B 档模型（ADE 线性探针追平 1.1B DINOv2-g）。</p>
+        </div>
+        <div class="tl-card">
+          <div class="tl-year">2025–2026 · 落地演进</div>
+          <div class="tl-title">E-RADIO / C-RADIO</div>
+          <p class="tl-desc">E-RADIO 探索硬件高效骨干（提速 6–10×）；C-RADIOv3/v4 使用合规商业数据 + SigLIP2 / DINOv3 / SAM3 教师，开放商用权重。</p>
+        </div>
+        <div class="tl-card" style="border-top-color: var(--blue);">
+          <div class="tl-year">CoRL 2024 · arXiv:2407.20179</div>
+          <div class="tl-title">Theia（小模型实证）</div>
+          <p class="tl-desc">机器人领域的 RADIO 轻量版：仅用 ImageNet（~150 H100h）将多 VFM 蒸进 <strong>5M–22M DeiT-Tiny/Small</strong>，证明小参数学生同样成立！</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="border-left: 4px solid var(--rose);">
+          <h4 style="margin-top:0; color: var(--rose);">❌ v0 旧路线为什么走偏（硬伪标签 + 过深共享）</h4>
+          <ul>
+            <li><strong>信号失真</strong>：硬阈值截断（seg 召回 0.70 / pose 召回 0.59）把大量真物体当背景打，单任务 seg 自己就掉 2.6 AP。</li>
+            <li><strong>共享过深</strong>：强迫三头共享 0–22 层（含任务专用 PANet Neck），末端 CKA 仅 0.04–0.18，硬塞必打架。</li>
+            <li><strong>梯度失控</strong>：随机 pose 头梯度是 seg 的 16×，叠加全局梯度裁剪与 YOLO <code>o2m</code> 衰减，开训第 1 轮就冲毁共享层。</li>
+          </ul>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--accent);">
+          <h4 style="margin-top:0; color: var(--accent);">✅ v1 新路线如何破局（RADIO + PHI-S + 解耦读出）</h4>
+          <ul>
+            <li><strong>无标签 Stage 1</strong>：直接在无标注图上对齐多教师中间特征，绕开伪标签漏检与不同任务头损失函数的量级深坑。</li>
+            <li><strong>适配器吸收空间错位</strong>：每个教师配专属非线性 Adaptor，不再强求学生骨干直接线性匹配多个异构空间。</li>
+            <li><strong>PHI-S + Cosine/Smooth-L1</strong>：正交旋转拉平各教师能量与通道方差，杜绝单一高方差教师垄断梯度。</li>
+            <li><strong>解耦 Stage 2</strong>：在已融合多专家知识的统一骨干上独立/平衡训轻头，从根源消除“新老头互掐”。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Architecture Diagram -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <h3>交互式全链路架构图（点击任意模块查看详解）</h3>
+      </div>
+
+      <p>下面的流程完整展示了 <strong>Stage 1（无标签多教师特征聚合）</strong> 与 <strong>Stage 2（多任务下游读出）</strong> 的张量流向。点击图中的任意彩色方块，下方会即时显示该模块的输入输出维度、核心作用与代码实现要点。</p>
+
+      <div class="svg-stage">
+        <svg viewBox="0 0 1060 470" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#0c7c59" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- Stage backgrounds -->
+          <rect x="12" y="12" width="760" height="446" rx="14" fill="rgba(16,185,129,0.05)" stroke="#0c7c59" stroke-dasharray="6 4" stroke-width="1.3"/>
+          <text x="28" y="36" font-size="13" font-weight="700" fill="#0c7c59">STAGE 1：无标签多教师表征聚合蒸馏（AM-RADIO + PHI-S）</text>
+
+          <rect x="790" y="12" width="258" height="446" rx="14" fill="rgba(37,99,235,0.05)" stroke="#2563eb" stroke-dasharray="6 4" stroke-width="1.3"/>
+          <text x="806" y="36" font-size="13" font-weight="700" fill="#2563eb">STAGE 2：多任务下游读出</text>
+
+          <!-- Node: Input Image -->
+          <g class="arch-node selected" data-node="input">
+            <rect x="28" y="192" width="110" height="92" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="83" y="224" font-size="13.5" font-weight="700" fill="#161b22" text-anchor="middle">无标注图像</text>
+            <text x="83" y="245" font-size="11.5" fill="#4b5563" text-anchor="middle">多分辨率采样</text>
+            <text x="83" y="264" font-size="11" fill="#0c7c59" font-weight="600" text-anchor="middle">B × 3 × H × W</text>
+          </g>
+
+          <!-- Node: Teachers -->
+          <g class="arch-node" data-node="teachers">
+            <rect x="176" y="58" width="166" height="162" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+            <text x="259" y="81" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">冻结大教师群 (No Grad)</text>
+            <rect x="188" y="92" width="142" height="34" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="259" y="113" font-size="11.5" font-weight="600" fill="#78350f" text-anchor="middle">T₁ 语义/结构 (DINOv2-L)</text>
+            <rect x="188" y="133" width="142" height="34" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="259" y="154" font-size="11.5" font-weight="600" fill="#78350f" text-anchor="middle">T₂ 几何深度 (DA-V2-L)</text>
+            <rect x="188" y="174" width="142" height="34" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="259" y="195" font-size="11.5" font-weight="600" fill="#78350f" text-anchor="middle">T₃ 像素分割 (SAM / Seg)</text>
+          </g>
+
+          <!-- Node: PHI-S -->
+          <g class="arch-node" data-node="phis">
+            <rect x="382" y="68" width="168" height="142" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+            <text x="466" y="94" font-size="13.5" font-weight="700" fill="#5b21b6" text-anchor="middle">PHI-S 分布平衡器</text>
+            <text x="466" y="118" font-size="11.5" fill="#4c1d95" text-anchor="middle">① 减均值中心化</text>
+            <text x="466" y="138" font-size="11.5" fill="#4c1d95" text-anchor="middle">② PCA 特征分解 UΛUᵀ</text>
+            <text x="466" y="158" font-size="11.5" fill="#4c1d95" text-anchor="middle">③ Hadamard 旋转 H_C</text>
+            <text x="466" y="178" font-size="11.5" fill="#4c1d95" text-anchor="middle">④ 统一标量缩放 1/φᵢ</text>
+            <text x="466" y="199" font-size="10.5" font-weight="700" fill="#6d28d9" text-anchor="middle">→ 各向同性 + 严保几何</text>
+          </g>
+
+          <!-- Node: Student Backbone -->
+          <g class="arch-node" data-node="student">
+            <rect x="176" y="282" width="166" height="142" rx="10" fill="#ecfdf5" stroke="#0c7c59" stroke-width="1.8"/>
+            <text x="259" y="310" font-size="13.5" font-weight="700" fill="#065f46" text-anchor="middle">轻量统一学生骨干</text>
+            <text x="259" y="333" font-size="12" fill="#047857" text-anchor="middle">5M – 22M 参数</text>
+            <text x="259" y="354" font-size="11" fill="#374151" text-anchor="middle">ViT-S / ConvNeXt-Pico</text>
+            <text x="259" y="372" font-size="11" fill="#374151" text-anchor="middle">或 YOLO26s (0–10层)</text>
+            <rect x="194" y="385" width="130" height="26" rx="5" fill="#0c7c59"/>
+            <text x="259" y="402" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">单次前向 · 唯一共享底座</text>
+          </g>
+
+          <!-- Node: Per-Teacher Adaptors -->
+          <g class="arch-node" data-node="adaptors">
+            <rect x="382" y="274" width="168" height="158" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="466" y="298" font-size="13" font-weight="700" fill="#1e40af" text-anchor="middle">每教师专属 Adaptor</text>
+            <text x="466" y="316" font-size="10.5" fill="#1d4ed8" text-anchor="middle">LN → Linear/Conv → GELU → Proj</text>
+            <rect x="396" y="326" width="140" height="27" rx="5" fill="#dbeafe" stroke="#60a5fa"/>
+            <text x="466" y="344" font-size="11" font-weight="600" fill="#1e3a8a" text-anchor="middle">Adaptor₁ → T₁ 空间</text>
+            <rect x="396" y="359" width="140" height="27" rx="5" fill="#dbeafe" stroke="#60a5fa"/>
+            <text x="466" y="377" font-size="11" font-weight="600" fill="#1e3a8a" text-anchor="middle">Adaptor₂ → T₂ 空间</text>
+            <rect x="396" y="392" width="140" height="27" rx="5" fill="#dbeafe" stroke="#60a5fa"/>
+            <text x="466" y="410" font-size="11" font-weight="600" fill="#1e3a8a" text-anchor="middle">Adaptor₃ → T₃ 空间</text>
+          </g>
+
+          <!-- Node: Loss -->
+          <g class="arch-node" data-node="loss">
+            <rect x="590" y="168" width="164" height="154" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>
+            <text x="672" y="194" font-size="13.5" font-weight="700" fill="#9f1239" text-anchor="middle">双约束表征损失</text>
+            <text x="672" y="218" font-size="11.5" font-weight="600" fill="#881337" text-anchor="middle">β · Cosine Distance</text>
+            <text x="672" y="236" font-size="11" fill="#4b5563" text-anchor="middle">(方向对齐 · 尺度不变)</text>
+            <text x="672" y="260" font-size="11.5" font-weight="600" fill="#881337" text-anchor="middle">+(1−β) · Smooth-L1</text>
+            <text x="672" y="278" font-size="11" fill="#4b5563" text-anchor="middle">(幅值对齐 · 稠密保真)</text>
+            <text x="672" y="305" font-size="10.5" font-weight="700" fill="#be123c" text-anchor="middle">+ 空间双线性对齐 / 梯度监控</text>
+          </g>
+
+          <!-- Node: Stage 2 -->
+          <g class="arch-node" data-node="stage2">
+            <rect x="812" y="72" width="214" height="362" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="919" y="100" font-size="13.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">冻结 / 低 LR 统一骨干</text>
+            <text x="919" y="120" font-size="11" fill="#4b5563" text-anchor="middle">丢弃 Stage 1 适配器（或复用）</text>
+
+            <rect x="830" y="142" width="178" height="68" rx="8" fill="#ecfdf5" stroke="#10b981"/>
+            <text x="919" y="168" font-size="12.5" font-weight="700" fill="#065f46" text-anchor="middle">任务头 1：语义/实例分割</text>
+            <text x="919" y="188" font-size="11" fill="#047857" text-anchor="middle">轻量 FPN / Linear / DPT 解码</text>
+
+            <rect x="830" y="228" width="178" height="68" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+            <text x="919" y="254" font-size="12.5" font-weight="700" fill="#1e40af" text-anchor="middle">任务头 2：单目深度估计</text>
+            <text x="919" y="274" font-size="11" fill="#1d4ed8" text-anchor="middle">轻量化 DPT (c_mid=128)</text>
+
+            <rect x="830" y="314" width="178" height="68" rx="8" fill="#f5f3ff" stroke="#8b5cf6"/>
+            <text x="919" y="340" font-size="12.5" font-weight="700" fill="#5b21b6" text-anchor="middle">任务头 3：检测 / 姿态 / 分类</text>
+            <text x="919" y="360" font-size="11" fill="#6d28d9" text-anchor="middle">独立训头（0 冲突）或平衡微调</text>
+
+            <text x="919" y="416" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">单 Checkpoint · 单次前向多输出</text>
+          </g>
+
+          <!-- Arrows -->
+          <path d="M138 220 C156 220, 156 140, 174 140" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <path d="M138 256 C156 256, 156 353, 174 353" fill="none" stroke="#0c7c59" stroke-width="2" marker-end="url(#arrow-green)"/>
+          <line x1="342" y1="139" x2="380" y2="139" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <line x1="342" y1="353" x2="380" y2="353" stroke="#0c7c59" stroke-width="2" marker-end="url(#arrow-green)"/>
+          <path d="M550 139 C572 139, 572 215, 588 215" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+          <path d="M550 353 C572 353, 572 275, 588 275" fill="none" stroke="#0c7c59" stroke-width="2" marker-end="url(#arrow-green)"/>
+          <!-- Stage 1 -> Stage 2 export backbone arrow -->
+          <path d="M259 424 L259 444 L782 444 L782 253 L810 253" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
+          <text x="530" y="439" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">导出已融合多教师知识的 Student Backbone 权重 → 进入 Stage 2</text>
+        </svg>
+
+        <div class="node-inspector" id="nodeInspector">
+          <h5>📌 节点详解：无标注图像输入（Input & Multi-Resolution）</h5>
+          <p style="margin:0;">Stage 1 <strong>完全不需要任何人工标注</strong>（框、掩码、关键点、深度真值统统不需要）。任意干净的 RGB 图片（如 COCO 无标签图 + NYUv2 室内帧，未来甚至可直接用自有脱敏室内视频帧）都可以喂入。借鉴 RADIOv2.5，训练时对同一批图按多分辨率采样（如 224 / 384 / 518 或 384 / 512 / 640），同步喂给所有教师，避免学生在不同分辨率下发生“模式切换”。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Clean Start vs v0 -->
+    <section id="sec-clean-start">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <h3>直接回答：能否抛弃已有实验方案和结果，干净地重新开始？</h3>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">✅ 明确建议：方案与代码完全干净重来，但对历史记录采取“三清两留”策略</div>
+        <p><strong>不要继续在 v0 的硬伪标签和 0–22 层全共享 YOLO 脚本上打补丁</strong>——继续打补丁只会越陷越深、浪费宝贵的 7 天。请干净地新建独立的 <code>v1_radio_distill/</code> 工程目录，用全新的代码和实验矩阵从零起跑。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-top:0; color: var(--rose);">🗑️ 彻底抛弃的 3 样东西（不带入 v1）</h4>
+          <ol>
+            <li><strong>抛弃 v0 的硬阈值伪标签主线</strong>：不再使用召回率 0.70 / 0.59 的硬截断标签包做主蒸馏手段。</li>
+            <li><strong>抛弃 v0 的“0–22 层全共享”假设与旧代码包袱</strong>：不再受限于 Ultralytics 专有 <code>E2ELoss</code> 的 <code>o2o detach</code> 和 <code>o2m</code> 衰减机制。</li>
+            <li><strong>抛弃 v0 被混杂污染的负面结论</strong>：不把“M1/M2 伤害守恒、共享不成立、冻结骨干不行”当作先验真理来限制新方案。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0; color: var(--accent);">💎 零成本保留的 2 项资产（给汇报加分）</h4>
+          <ol>
+            <li><strong>把 v0 失败降级为报告第一章的“反面基线 / 动因”</strong>：不用重跑 v0，只用半页总结“朴素标签蒸馏为什么三任务全掉 + 梯度冲突（16×）”，就能让 mentor 一眼看出你为什么转向 NVIDIA RADIO + PHI-S，故事线比凭空讲论文硬十倍。</li>
+            <li><strong>保留严谨的评测红线习惯</strong>：不在测试集调参、不混用 TTA 与单尺度深度口径、同时报逐任务绝对值与综合相对变化 <code>Δm</code>。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Models & Datasets -->
+    <section id="sec-models">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <h3>这条主线用的模型、数据集是什么？（原论文 vs 我们 7 天落地）</h3>
+      </div>
+
+      <p>很多同学看 NVIDIA RADIO 论文会发怵：论文用了 <strong>DataComp-1B（10 亿图）+ 上百张 A100/H100</strong>，我们只有 Colab 400 CU 和 7 天，怎么落地？关键是分清<strong>“论文大规模预训练配置”</strong>与<strong>“算法原理验证 + 端侧小模型原型配置”</strong>（特别是 CoRL 2024 的 <strong>Theia</strong> 已经实证了小数据、小模型完全跑得通）。</p>
+
+      <h4>4.1 原论文配置一览【论文事实】</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代表工作</th>
+              <th>教师模型群（大参数专家）</th>
+              <th>学生模型（小参数统一底座）</th>
+              <th>Stage 1 蒸馏数据</th>
+              <th>下游验证任务与数据集</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AM-RADIO</strong><br/><span style="color:var(--ink-faint);font-size:12px;">CVPR 2024</span></td>
+              <td>OpenAI CLIP-L/14 + DFN-CLIP-H/14 + DINOv2-g-reg (1.1B) + SAM-H (636M)</td>
+              <td>ViT-L / ViT-H / E-RADIO（硬件高效混合结构）</td>
+              <td>DataComp-1B（10 亿无标注图）</td>
+              <td>ImageNet-1K 零样本/kNN、ADE20K 语义分割、COCO 检测/分割、VLM 接入</td>
+            </tr>
+            <tr>
+              <td><strong>PHI-S & RADIOv2.5</strong><br/><span style="color:var(--ink-faint);font-size:12px;">2024–CVPR 2025</span></td>
+              <td>DFN-CLIP-H + SigLIP-SO400M + DINOv2-g-reg + SAM-H（引入 PHI-S 平衡）</td>
+              <td>RADIOv2.5-B (<strong>98M</strong>)、L (320M)、H (653M)</td>
+              <td>DataComp-1B（多分辨率同步采样）</td>
+              <td>ADE20K 线性探针（98M 追平 1.1B DINOv2-g）、NYUv2 深度、SPair 几何对应、VLM</td>
+            </tr>
+            <tr>
+              <td><strong>C-RADIO v3 / v4</strong><br/><span style="color:var(--ink-faint);font-size:12px;">2025–2026</span></td>
+              <td>SigLIP2 + DINOv3 + SAM3（全商用许可）</td>
+              <td>ViT-B / L / H（商业开源底座）</td>
+              <td>商业合规大规模无标注图文集</td>
+              <td>企业级多模态视觉底座、检测/分割/视频理解</td>
+            </tr>
+            <tr style="background: var(--accent-soft);">
+              <td><strong>Theia</strong><br/><span style="color:var(--ink-faint);font-size:12px;">CoRL 2024（最接近我们规模）</span></td>
+              <td>CLIP-L + DINOv2-L + ViT / SAM / Depth-Anything（按组合）</td>
+              <td><strong>DeiT-Tiny (5M) / DeiT-Small (22M)</strong>（从零训！）</td>
+              <td><strong>ImageNet-1K</strong>（无标注，128 万张，~150 H100h）</td>
+              <td>机器人多任务视觉策略（CortexBench + 真机操作，全面超越单教师）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>4.2 我们在 Colab（7 天内）的两套干净落地选型对比【方案设计】</h4>
+      <p>既然我们决定干净重来，下面两条落地路线都在 <strong>Colab 150 CU 以内、7 天可交付可运行原型 + 定量消融报告</strong>，区别只在<strong>是否完全脱离 YOLO26 生态</strong>：</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%;">维度</th>
+              <th style="width:43%;">🟢 路线一：纯开源 VFM 干净重构版（推荐 · 最正统 RADIO/Theia）</th>
+              <th style="width:43%;">🔵 路线二：混合业务重构版（YOLO26 Backbone + 异构大教师）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>大参数教师群</strong><br/>（全部开源一键拉取，总计 600M–1B+）</td>
+              <td>
+                <strong>3 个真正异构的 SOTA 视觉专家</strong>：<br/>
+                ① <code>DINOv2-Large</code>（304M，语义与稠密结构）<br/>
+                ② <code>Depth-Anything-V2-Large</code>（335M，单目几何深度）<br/>
+                ③ <code>SAM-ViT-Base/Large</code> 或 <code>SigLIP-SO400M</code>（细粒度边界 / 开放词表语义）
+              </td>
+              <td>
+                <strong>3 个业务对口大专家</strong>：<br/>
+                ① <code>yolo26x-seg</code>（62.8M，检测+实例分割）<br/>
+                ② <code>yolo26x-pose</code>（57.6M，17点人体姿态）<br/>
+                ③ <code>Depth-Anything-V2-Large</code>（335M，替代弱深度教师，直接体现<strong>跨架构异构蒸馏</strong>）
+              </td>
+            </tr>
+            <tr>
+              <td><strong>小参数学生骨干</strong></td>
+              <td>
+                <strong>完全标准的轻量视觉主干（选其一，5M–22M）</strong>：<br/>
+                • <code>ViT-Small/14 (22M)</code>（最贴合 RADIO，直接复用 ViT token 空间）<br/>
+                • 或 <code>ConvNeXt-Pico (9M) / RepViT-M1.5 (14M)</code>（更偏端侧 CNN 实时推理）
+              </td>
+              <td>
+                <strong>重写共享边界，不共享 11–22 Neck！</strong>：<br/>
+                • 仅共享 <code>yolo26s Backbone (0–10 层)</code>（~5M 参数）<br/>
+                • 每任务保留轻量 <code>Adaptor + 轻 Neck + Head</code>（Depth 头压到 <code>c_mid=128</code>，仅 7.2 GFLOPs）
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Stage 1 无标注数据集</strong><br/>（打包 1 个 ~3–4GB tar）</td>
+              <td><strong>25,000 张无标注多样图片</strong>：COCO train 子集 20k + NYUv2 室内 raw 帧 5k（完全无人工标注，体现无标签蒸馏核心价值）</td>
+              <td>同左（25,000 张无标注图：COCO 20k + NYUv2 5k）</td>
+            </tr>
+            <tr>
+              <td><strong>Stage 2 下游多任务与评测集</strong></td>
+              <td>
+                <strong>1 套标准多真值室内集 + 1 套通用语义集</strong>：<br/>
+                • <strong>NYUv2（795 train / 654 test）</strong>：同一张图同时带 <strong>40 类语义分割 + 米制深度 + 表面法线</strong> 真值！（天然多任务标准基准，无伪标签污染）<br/>
+                • <strong>COCO / ImageNet-100 探针</strong>：验证语义分类/零样本对齐（对标 SigLIP/DINOv2）
+              </td>
+              <td>
+                • <strong>COCO val2017</strong>（检测/实例分割 + 姿态）<br/>
+                • <strong>NYUv2 test</strong>（单目深度 640 单尺度）<br/>
+                <em>注：需额外处理 Pose 头收敛慢的问题（如复用官方 s 头 + 轻适配器，或更长 head 训练）</em>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>7 天交付确定性与工程风险</strong></td>
+              <td>
+                <span class="pill pill-green">极高确定性 · 代码最干净</span><br/>
+                纯 PyTorch + <code>timm</code> / <code>transformers</code>，零 Ultralytics 黑盒坑；NYUv2 上语义分割 + 深度 + 法线 3 任务同帧推理 Demo 极其惊艳，消融实验（无平衡 MSE vs PHI-S vs 单教师 vs 多教师）100% 稳出漂亮曲线。
+              </td>
+              <td>
+                <span class="pill pill-amber">中高风险 · 业务贴合度高</span><br/>
+                直接衔接现有 YOLO26 检测/姿态任务；但 Ultralytics 检测/姿态头封装较重、小数据上从零训姿态头收敛较慢，7 天内排错风险高于路线一。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 5: PHI-S Deep Dive + Interactive Simulator -->
+    <section id="sec-phis">
+      <div class="sec-head">
+        <span class="sec-num">05</span>
+        <h3>核心环节拆解 ①：PHI-S 分布平衡（含实时交互模拟器）</h3>
+      </div>
+
+      <p>为什么普通多教师特征蒸馏一定会翻车？你们在 <strong>M5 预检</strong>（<code>experiments/M5_解耦臂.md</code>）里其实已经亲眼测到了：<code>yolo26x-depth</code> 的激活方差是 <code>x-seg</code> 的 <strong>4.4–5.4 倍</strong>；而在 NVIDIA 的原论文里，<code>SAM</code> 的特征方差（φ² = 27.26）甚至是 <code>DFN-CLIP</code>（5.8×10⁻⁴）的 <strong>47,000 倍</strong>！如果不平衡分布，MSE 损失的梯度几乎全被大方差教师和大方差主成分通道吃掉。</p>
+
+      <h4>PHI-S（PCA-Hadamard Isotropic Standardization）四步精确数学流程【论文事实 · Theorem 2.1】</h4>
+      <div class="math-box">
+        <span class="m-label">对每个教师 i，离线抽样 N ≈ 2,000 张图统计一次即可冻结（零训练开销）：</span>
+        1. <strong>均值中心化</strong>： X_c = T_i(x) − μ_i &nbsp;&nbsp;(形状 C × N，逐通道去均值)<br/>
+        2. <strong>PCA 协方差分解</strong>： Σ[X_c] = (1/N) X_c X_cᵀ = U Λ Uᵀ &nbsp;&nbsp;(U 为正交特征向量矩阵，Λ = diag(λ₁, …, λ_C))<br/>
+        3. <strong>构造正交旋转矩阵</strong>： R_i = H_C Uᵀ &nbsp;&nbsp;(H_C 为归一化 Hadamard 正交矩阵，元素 ±1/√C；满足 R_i R_iᵀ = I)<br/>
+        4. <strong>计算统一各向同性尺度</strong>： φ_i = √( (1/C) Σ_{j=1}^C λ_j )<br/>
+        <strong>最终 PHI-S 目标特征</strong>： T̃_i(x) = (1 / φ_i) · H_C Uᵀ (T_i(x) − μ_i)<br/>
+        <strong>关键性质</strong>： diag( Σ[T̃_i] ) = <strong>1</strong>_C（每个通道方差严格等于 1），且因为 H_C Uᵀ 是正交矩阵，<strong>所有样本间的欧氏距离比例与夹角余弦完全不变！</strong><br/>
+        <strong>无损逆变换（Drop-in 还原）</strong>： T_i(x) = φ_i · U H_Cᵀ T̃_i(x) + μ_i
+      </div>
+
+      <details>
+        <summary>工程细节：如果某个教师的特征通道数 C 不是 2 的幂次（如 768、1024、1152），Hadamard 矩阵怎么构造？</summary>
+        <p>标准 Sylvester Hadamard 矩阵要求 <code>C = 2^k</code>（如 256、512、1024）。当 <code>C = 768 = 3 × 256</code> 或 <code>1152 = 9 × 128</code> 时，有三种标准工程做法：</p>
+        <ul>
+          <li><strong>Paley / 已知 Hadamard 阶数构造</strong>：<code>scipy.linalg.hadamard</code> 支持 2 的幂次；任意 <code>4k</code> 阶（如 768 = 12×64，12 阶 Hadamard 存在，再与 64 阶做 Kronecker 积 <code>H_12 ⊗ H_64</code>）都能精确构造出元素全为 <code>±1/√C</code> 的正交 Hadamard 矩阵！</li>
+          <li><strong>块对角/补零截断</strong>：若极端情况 <code>C</code> 非 4 的倍数，可在 PCA 排序后交错分配主成分再做分块 Hadamard，或直接使用随机 Haar 正交矩阵（QR 分解生成），效果接近。</li>
+        </ul>
+      </details>
+
+      <!-- Interactive Simulator -->
+      <div class="lab-box">
+        <div class="lab-controls">
+          <div>
+            <strong style="font-size:14.5px;">🧪 PHI-S 效果交互模拟器（观察通道方差分布与几何保真度）</strong>
+            <div style="font-size:12px; color:var(--ink-faint); margin-top:2px;">对比 4 种标准化策略面对“教师间量级悬殊 + 教师内通道方差偏斜”时的表现</div>
+          </div>
+          <div class="slider-group">
+            <label for="varRatio">教师 B / A 方差比：</label>
+            <input type="range" id="varRatio" min="1" max="100" value="25" />
+            <span id="varRatioVal" style="font-family:var(--font-mono); color:var(--accent); min-width:44px;">25×</span>
+          </div>
+        </div>
+
+        <div class="mode-pills" id="phisModes" style="margin-bottom:14px;">
+          <button class="mode-pill active" data-mode="raw" type="button">① 原始未平衡（MSE 直接训）</button>
+          <button class="mode-pill" data-mode="zscore" type="button">② 逐通道 Z-Score（原 M5b 简化版）</button>
+          <button class="mode-pill" data-mode="zca" type="button">③ ZCA 白化（Λ⁻¹/²）</button>
+          <button class="mode-pill" data-mode="phis" type="button">④ NVIDIA PHI-S（Hadamard + 1/φ）</button>
+        </div>
+
+        <div class="bars-grid">
+          <div class="bar-panel">
+            <h5><span>教师 A（如 DINOv2 / Seg）各通道方差</span><span id="sumA" style="font-family:var(--font-mono);color:var(--accent);"></span></h5>
+            <div class="bar-chart" id="chartA"></div>
+          </div>
+          <div class="bar-panel">
+            <h5><span>教师 B（如 Depth / SAM）各通道方差</span><span id="sumB" style="font-family:var(--font-mono);color:var(--blue);"></span></h5>
+            <div class="bar-chart" id="chartB"></div>
+          </div>
+        </div>
+
+        <div class="lab-metrics">
+          <div class="lab-metric">教师 B 梯度能量占比<strong id="gradShare">—</strong></div>
+          <div class="lab-metric">几何结构 / 夹角保真度<strong id="geomPres">—</strong></div>
+          <div class="lab-metric">噪声弱通道放大风险<strong id="noiseAmp">—</strong></div>
+        </div>
+        <p id="phisExplain" style="margin:12px 0 0; font-size:13px; color:var(--ink-muted);"></p>
+      </div>
+    </section>
+
+    <!-- Section 6: Adaptors, Loss, Multi-Res -->
+    <section id="sec-adaptors">
+      <div class="sec-head">
+        <span class="sec-num">06</span>
+        <h3>核心环节拆解 ②：Per-Teacher Adaptor、双损失与多分辨率防模式切换</h3>
+      </div>
+
+      <div class="tab-bar" data-tabs="mod">
+        <button class="tab-btn active" data-tab="adaptor" type="button">1. Per-Teacher Adaptor（解输出空间不对齐）</button>
+        <button class="tab-btn" data-tab="loss" type="button">2. Cosine + Smooth-L1 损失函数</button>
+        <button class="tab-btn" data-tab="multires" type="button">3. 多分辨率同步 & Teacher Dropping</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="mod:adaptor">
+        <h4>为什么必须给每个教师配独立非线性 Adaptor？</h4>
+        <p>不同视觉专家的特征不仅维度不同（如 DINOv2-L 是 1024 维、DA-V2-L 是 1024 维、SAM 是 256 维、YOLO P3/P4/P5 是多尺度卷积图），其空间网格也不同（例如 518×518 进 DINOv2-14 是 <code>37×37</code>，进 ConvNeXt-32 是 <code>16×16</code>）。</p>
+        <div class="grid-2">
+          <div class="card">
+            <h4 style="margin-top:0;">AM-RADIO / RADIOv2.5 适配器结构</h4>
+            <ul>
+              <li><strong>双分支分离</strong>：每个教师分别配一个 <code>Summary Adaptor</code>（对齐全局 <code>[CLS]</code> / 全局均值语义）和一个 <code>Spatial Adaptor</code>（对齐稠密空间 patch/像素网格）。</li>
+              <li><strong>轻量 2 层非线性 MLP</strong>：<code>LayerNorm → Linear(D_s, D_mid) → GELU → Linear(D_mid, D_t)</code>（对于 CNN 学生则等价为 <code>GroupNorm/LN → 1×1 Conv → GELU → 1×1 Conv</code>，或 Theia 使用的 2–3 层轻量 Conv Translator）。</li>
+              <li><strong>空间尺寸对齐</strong>：先对学生空间特征图做 <code>F.interpolate(..., size=(H_t, W_t), mode='bilinear', align_corners=False)</code> 对齐目标教师网格，再过 Adaptor 算逐像素损失。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">为什么原 M5b 草案“只用线性 1×1”不行？</h4>
+            <ul>
+              <li>线性 1×1 投影本质上要求学生特征空间与所有教师特征空间呈<strong>纯线性子空间关系</strong>；当两教师末端 CKA 低至 0.04 时，小通道学生根本无法同时满足三个互相正交的线性满秩映射。</li>
+              <li>2 层带 GELU 的轻量 MLP/Conv Adaptor 参数极小，能吸收不同教师的非线性坐标弯曲，让共享骨干专心把信息压缩保存下来。</li>
+              <li><strong>额外红利</strong>：训练完若要极致轻量化，Stage 1 适配器直接<strong>丢弃</strong>（推理 0 额外开销）；若想 <strong>Drop-in 复用教师原有解码器</strong>，也可保留对应适配器（配 PHI-S 逆变换）。</li>
+            </ul>
+          </div>
+        </div>
+<pre><code># 简洁可落地的 Per-Teacher Spatial Adaptor（兼容 ViT 与 CNN 学生）
+class TeacherSpatialAdaptor(nn.Module):
+    def __init__(self, student_dim: int, teacher_dim: int, hidden_dim: int = None):
+        super().__init__()
+        hidden_dim = hidden_dim or max(student_dim, teacher_dim)
+        self.net = nn.Sequential(
+            nn.LayerNorm(student_dim),
+            nn.Linear(student_dim, hidden_dim),
+            nn.GELU(),
+            nn.Linear(hidden_dim, teacher_dim),
+        )
+
+    def forward(self, feat_bchw: torch.Tensor, target_hw: tuple[int, int]) -> torch.Tensor:
+        # feat_bchw: [B, C_s, H_s, W_s] -> 对齐目标教师空间网格 [B, H_t, W_t, C_t]
+        if feat_bchw.shape[-2:] != target_hw:
+            feat_bchw = F.interpolate(feat_bchw, size=target_hw, mode="bilinear", align_corners=False)
+        x = feat_bchw.permute(0, 2, 3, 1)  # [B, H_t, W_t, C_s]
+        return self.net(x)                  # [B, H_t, W_t, C_t]</code></pre>
+      </div>
+
+      <div class="tab-panel" data-panel="mod:loss">
+        <h4>Cosine Distance + Smooth-L1 双损失公式</h4>
+        <div class="math-box">
+          <span class="m-label">Stage 1 总蒸馏目标（结合 AM-RADIO + PHI-S + Theia 配方）</span>
+          L_total = Σ_{i=1}^M  w_i · [ β · L_cos(ĥ_i, T̃_i) + (1 − β) · L_smoothL1(ĥ_i, T̃_i) ]<br/><br/>
+          其中：<br/>
+          • L_cos(ĥ, T̃) = mean_{h,w} ( 1 − cos_sim(ĥ_{h,w}, T̃_{h,w}) ) &nbsp;&nbsp;← 对齐每个空间位置的语义方向，<strong>天然尺度不变</strong><br/>
+          • L_smoothL1(ĥ, T̃) = SmoothL1(ĥ, T̃; delta=1.0) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← 对齐 PHI-S 空间中的相对幅值，抗离群点，保障稠密任务精度<br/>
+          • 推荐起始超参：等权 w_i = 1/M（PHI-S 已平衡量级），β = 0.7 ~ 0.9（Theia 实测 β=0.9 稳健；配 PHI-S 时可取 0.5–0.7 并行监控保真度）
+        </div>
+        <p><strong>核心监控指标（比只看总 Loss 更有用）</strong>：</p>
+        <ul>
+          <li><strong>逐教师特征保真度（Feature Fidelity / Cosine Similarity）</strong>：分别记录每个教师在验证集上的平均余弦相似度与归一化重建误差 <code>R² = 1 − MSE / Var(T̃)</code>，一眼发现是不是某个教师学不动。</li>
+          <li><strong>逐教师骨干梯度范数比</strong>：每半个 epoch 记录各教师对学生骨干最后一层产生的 <code>‖∇_backbone L_i‖</code>，验证 PHI-S 确实把梯度比压在了 <code>0.7× – 1.5×</code> 健康区间内（彻底告别 v0 的 16× 失衡）。</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel" data-panel="mod:multires">
+        <h4>RADIOv2.5 多分辨率同步训练 + UNIC Teacher Dropping</h4>
+        <div class="grid-2">
+          <div class="card">
+            <h4 style="margin-top:0;">解决“分辨率模式切换”（RADIOv2.5）</h4>
+            <p>早期 AM-RADIO 在低分辨率喂 CLIP/DINO、高分辨率喂 SAM，导致学生学会“看分辨率切换人格”——输入小图表现像 DINO，大图突然切换成 SAM 边缘特征、丢了语义。</p>
+            <p><strong>我们的简洁实现</strong>：训练时从 2–3 个分辨率档位（如 <code>256 / 384 / 512</code> 或 <code>320 / 448 / 518</code>）随机采样，<strong>同一张图在同一分辨率下同时喂给全部 3 个教师</strong>（各教师内部按自身原生预处理/插值处理位置编码），强迫学生骨干在任意输入尺寸下都能同时保持全部教师能力。</p>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">防“偏科”护栏：Teacher Dropping（UNIC）</h4>
+            <p>即使经过 PHI-S 平衡，不同教师的“易学程度”仍不同（例如局部平滑的深度特征通常比细粒度语义更快收敛）。</p>
+            <p>如果监控发现某个教师的保真度遥遥领先而另一个停滞，可启用轻量 <strong>Teacher Dropping / 损失动态重加权</strong>：按一定概率（或按相对当前损失比例）对已学会的教师随机 dropout 梯度，把骨干更新预算让给难学的教师。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Stage 2 & Conflict-Free Readout -->
+    <section id="sec-stage2">
+      <div class="sec-head">
+        <span class="sec-num">07</span>
+        <h3>核心环节拆解 ③：Stage 2 下游读出设计与消融对照矩阵</h3>
+      </div>
+
+      <p>Stage 1 产出的是一个<strong>单次前向、融合了多专家知识的轻量统一骨干</strong>。Stage 2 的目标是把它变成真正能跑、能量化、能做视频 Demo 的多任务学生模型，同时彻底绕开 v0 的梯度打架问题。</p>
+
+      <div class="grid-3">
+        <div class="card" style="border-top: 3px solid var(--accent);">
+          <div class="pill pill-green" style="margin-bottom:8px;">Mode A · 零冲突基准</div>
+          <h4 style="margin:0 0 8px;">冻结统一骨干 + 独立训轻头</h4>
+          <p style="font-size:13.5px; color:var(--ink-muted);">
+            冻结 Stage 1 产出的统一骨干，为每个下游任务（如语义分割、深度、分类/检测）<strong>独立训练轻量解码头</strong>。因为骨干冻结，任务之间数学上 <strong>0 梯度冲突</strong>！如果 Mode A 就能在所有任务上接近单任务专家，就强力证明了多教师特征聚合的威力。
+          </p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--blue);">
+          <div class="pill pill-blue" style="margin-bottom:8px;">Mode B · 轻量结构解耦</div>
+          <h4 style="margin:0 0 8px;">冻结骨干 + 任务专属 Adapter/LoRA</h4>
+          <p style="font-size:13.5px; color:var(--ink-muted);">
+            针对 5M–22M 小骨干容量边界：在骨干最后 2–3 个 Block 挂极轻量的 <strong>Task-Specific LoRA / 残差 Adapter（每任务增加 &lt;3% 参数）</strong>，其余 95% 骨干全共享。既保持 0 跨任务冲突，又突破纯静态特征上限。
+          </p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--violet);">
+          <div class="pill pill-violet" style="margin-bottom:8px;">Mode C · 平衡端到端微调</div>
+          <h4 style="margin:0 0 8px;">低 LR 解冻 + 逐任务梯度归一化</h4>
+          <p style="font-size:13.5px; color:var(--ink-muted);">
+            若需端到端进一步提分：先用 Mode A 把新头热身收敛，再以 <strong>0.1× 骨干学习率</strong> 解冻微调，并做 <strong>Per-Task 独立梯度范数归一化</strong>（而非全局裁切），验证平衡联合微调的额外上限。
+          </p>
+        </div>
+      </div>
+
+      <h4>为汇报设计的 5 组硬核消融对照表（每一行都能直接回答 mentor 一个核心问题）</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>实验臂</th>
+              <th>核心变量</th>
+              <th>回答什么科学问题？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>E0</strong></td>
+              <td>单教师 / 单任务学生参照（各任务独立训）</td>
+              <td>无共享、单专家</td>
+              <td>划出小模型单任务上限基准（同时记录 3×独立模型合计参数与 GFLOPs）。</td>
+            </tr>
+            <tr>
+              <td><strong>E1</strong></td>
+              <td>朴素联合基线（无特征蒸馏，直接多头硬共享联合训）</td>
+              <td>传统 MTL 基线</td>
+              <td>复现并量化传统硬共享的负迁移与梯度失衡（呼应 v0 痛点，建立干净起跑线）。</td>
+            </tr>
+            <tr>
+              <td><strong>E2</strong></td>
+              <td>AM-RADIO 特征聚合（无 PHI-S，纯 MSE）</td>
+              <td>+ Per-Teacher Adaptor</td>
+              <td>验证不平衡特征方差下多教师蒸馏的偏科现象，为 PHI-S 做严格消融对照。</td>
+            </tr>
+            <tr style="background: var(--accent-soft);">
+              <td><strong>E3 (主方案)</strong></td>
+              <td><strong>AM-RADIO + PHI-S + Cosine/Smooth-L1 + 冻结/轻头</strong></td>
+              <td><strong>+ PHI-S 正交平衡 + 双损失</strong></td>
+              <td>验证完整 NVIDIA 路线能否拉平梯度比、同时在多任务上逼近 E0 且大幅超越 E1/E2！</td>
+            </tr>
+            <tr>
+              <td><strong>E4 (进阶)</strong></td>
+              <td>E3 + 轻量任务 Adapter / 平衡低 LR 微调（Mode B/C）</td>
+              <td>+ 极轻结构解耦或微调</td>
+              <td>回答小参数（10M–22M）下如何用 &lt;5% 额外算力冲刺 97–100% 单任务保留率。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 8: Local to Google Colab Setup & CU Budget -->
+    <section id="sec-colab">
+      <div class="sec-head">
+        <span class="sec-num">08</span>
+        <h3>本机直连 Google Colab 配置指南与 400 CU 交互算力账</h3>
+      </div>
+
+      <p>Google 官方已经发布了两条正统直连通道（无需折腾违规的 ngrok / SSH 隧道），我们已经在你本机装好对应工具，只需你完成一次 Google OAuth 浏览器登录即可直接使用：</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="pill pill-green" style="margin-bottom:8px;">通道 1 · 终端命令行（推荐跑训练脚本）</div>
+          <h4 style="margin:0 0 8px;">官方 <code>google-colab-cli</code></h4>
+          <p style="font-size:13px; color:var(--ink-muted);">Google 官方开源（<code>googlecolab/google-colab-cli</code>，Apache-2.0），直接在本机终端申请 Colab GPU、上传代码、跑 Python 脚本、下载权重并自动释放算力。</p>
+<pre><code># 1. 首次使用触发浏览器 Google OAuth2 登录并查看实时 CU 余额与速率
+colab --auth=oauth2 usage
+colab --auth=oauth2 whoami   # 查看当前登录账号与 token 有效期
+
+# 2. 开一台 L4 或 A100 会话，按需挂载 Google Drive
+colab new -s radio_s1 --gpu L4
+colab drivemount -s radio_s1          # 挂载到 /content/drive
+
+# 3. 直接在云端 GPU 执行本地脚本（exec -f 自动传代码，无需手动 upload）
+colab exec -s radio_s1 -f ./train_stage1.py
+colab ssh  -s radio_s1                # 需要时也可直接进云端交互终端
+colab stop -s radio_s1                # 用完务必释放，避免空烧 CU！
+
+# 快捷“阅后即焚”模式：开机 -> 跑脚本（--timeout 0 防长训练超时）-> 跑完自动关机！
+colab run --gpu A100 --timeout 0 ./train_stage1.py</code></pre>
+        </div>
+
+        <div class="card">
+          <div class="pill pill-blue" style="margin-bottom:8px;">通道 2 · IDE 交互式开发（推荐调试与画图）</div>
+          <h4 style="margin:0 0 8px;">VS Code 官方 <code>Google.colab</code> 扩展</h4>
+          <p style="font-size:13px; color:var(--ink-muted);">已在本机 VS Code 安装官方 <code>Google.colab</code> 与 <code>ms-toolsai.jupyter</code> 扩展，本地编写 <code>.ipynb</code>、代码同步 Git，内核跑在 Colab 云端 GPU 上。</p>
+          <ol style="font-size:13.5px;">
+            <li>用 VS Code 打开本仓库（<code>code .</code>），新建或打开任意 <code>.ipynb</code>；</li>
+            <li>点击右上角 <strong>Select Kernel（选择内核）</strong> → <strong>Colab</strong> → <strong>Connect to Google Colab</strong>；</li>
+            <li>浏览器完成 Google 账号授权，选择 <strong>L4 / A100 / T4</strong> 即可执行；</li>
+            <li><strong>双账号切换</strong>：第一账号 CU 见底时，退出登录换成第二个 200 CU 账号，挂载同一个共享 Google Drive 数据文件夹无缝接力！</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Interactive CU Calculator -->
+      <div class="lab-box">
+        <h4 style="margin:0 0 6px;">🧮 7 天 Google Colab 计算单元（CU）交互估算器</h4>
+        <p style="font-size:12.5px; color:var(--ink-faint); margin-bottom:14px;">参考社区实测均耗：T4 ≈ 1.4 CU/h，L4 ≈ 2.2 CU/h，A100 ≈ 7.5 CU/h（Google 动态计量，此处取中位偏保守值）。拖动滑块试算 7 天总消耗：</p>
+
+        <div class="calc-row">
+          <strong>T4（调试 / 评测 / Demo）</strong>
+          <input type="range" id="hrsT4" min="0" max="40" value="8" />
+          <span id="lblT4" style="font-family:var(--font-mono);">8 h</span>
+          <span id="cuT4" style="font-family:var(--font-mono); text-align:right; color:var(--ink-muted);">11.2 CU</span>
+        </div>
+        <div class="calc-row">
+          <strong>L4（Stage 2 训头 / 消融）</strong>
+          <input type="range" id="hrsL4" min="0" max="60" value="18" />
+          <span id="lblL4" style="font-family:var(--font-mono);">18 h</span>
+          <span id="cuL4" style="font-family:var(--font-mono); text-align:right; color:var(--ink-muted);">39.6 CU</span>
+        </div>
+        <div class="calc-row">
+          <strong>A100（Stage 1 多教师蒸馏）</strong>
+          <input type="range" id="hrsA100" min="0" max="40" value="10" />
+          <span id="lblA100" style="font-family:var(--font-mono);">10 h</span>
+          <span id="cuA100" style="font-family:var(--font-mono); text-align:right; color:var(--ink-muted);">75.0 CU</span>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">
+            <span>预计总消耗：<span id="cuTotal" style="font-family:var(--font-mono); color:var(--accent);">125.8 CU</span></span>
+            <span id="cuStatus" style="font-size:13px;">单账号 200 CU 内即可完成（占双账号 400 CU 的 31%）</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="cuBar" style="width:31%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <div class="callout-title">⚠️ Colab 实战 3 条铁律（决定 7 天顺不顺）</div>
+        <ul>
+          <li><strong>本地 SSD 解包</strong>：将 25k 图片打成 1 个 <code>dataset_25k.tar</code> 放 Google Drive，开机第一句 <code>cp /content/drive/.../dataset_25k.tar /content/ && tar -xf</code>，绝不从 Drive 直接读散图。</li>
+          <li><strong>在线教师 vs 预抽特征</strong>：A100 40GB/80GB 上，3 个 FP16/BF16 大教师（合计 ~1–2GB 显存）+ 学生直接在线前向无压力，省去存几百 GB 空间特征图的存储麻烦；仅 PHI-S 统计量（μ, U, H, φ）在开训前花 2 分钟离线抽 2,000 张算完存成 1 个几 MB 的 <code>phis_stats.pt</code>！</li>
+          <li><strong>绝不空挂 Runtime</strong>：脚本末尾务必调用释放或用 <code>colab run</code> 跑完即毁，每 epoch 自动同步权重和日志回 Drive。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 9: 7-Day Roadmap -->
+    <section id="sec-plan">
+      <div class="sec-head">
+        <span class="sec-num">09</span>
+        <h3>7 天交付排期与最终交付物清单</h3>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:9%;">时间</th>
+              <th style="width:22%;">阶段目标</th>
+              <th style="width:45%;">核心任务与可验证产出</th>
+              <th style="width:14%;">推荐硬件</th>
+              <th style="width:10%;">预估 CU</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Day 1</strong></td>
+              <td>环境贯通 + 数据就位 + 诊断预检</td>
+              <td>完成 Colab 登录联调；打包 25k 无标注集 + 下游评测集到 Drive；跑通 3 教师特征提取 + 激活方差/CKA 统计 + 生成 <code>phis_stats.pt</code>。</td>
+              <td>T4 / L4 (2h)</td>
+              <td>~4 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 2</strong></td>
+              <td>Stage 1 引擎 + 冒烟验证</td>
+              <td>写完干净的 <code>RADIO + PHI-S + Per-Teacher Adaptor + Multi-Res</code> 训练框架；跑通 1k 图 2-epoch 冒烟测试，核对梯度范数比确实被 PHI-S 拉齐到 ~1:1:1。</td>
+              <td>L4 (3h)</td>
+              <td>~7 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 3</strong></td>
+              <td>Stage 1 正式蒸馏 + PHI-S 消融</td>
+              <td>在 A100 跑完 <strong>E2（无 PHI-S 纯 MSE）</strong> 与 <strong>E3（完整 PHI-S + Cosine/Smooth-L1）</strong> 的 Stage 1 蒸馏，产出逐教师特征保真度曲线与梯度比对比图。</td>
+              <td>A100 (6h)</td>
+              <td>~45 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 4</strong></td>
+              <td>Stage 2 读出 + 单任务/朴素基线</td>
+              <td>跑完 <strong>E0（单任务参照）</strong>、<strong>E1（传统硬共享基线）</strong> 与 <strong>E3（冻结 RADIO 骨干 + 独立轻头）</strong> 的全套评测指标，填出主对比表。</td>
+              <td>L4 (8h)</td>
+              <td>~18 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 5</strong></td>
+              <td>进阶冲刺（Mode B/C）与算力账</td>
+              <td>跑 <strong>E4（轻 Adapter 或低 LR 平衡微调）</strong>；精算“单统一多任务学生 vs 3 个独立大模型 / 3 个独立小模型”的参数量、GFLOPs 与吞吐对比。</td>
+              <td>A100 (3h) + L4 (4h)</td>
+              <td>~31 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 6</strong></td>
+              <td>端到端原型封装与可视化 Demo</td>
+              <td>封装单 checkpoint 推理引擎（单次前向同时输出全部任务结果），在真实室内/视频帧上生成同屏对比 Demo（大教师 vs 统一小模型）+ 一键可复现 Colab Notebook。</td>
+              <td>T4 / L4 (3h)</td>
+              <td>~6 CU</td>
+            </tr>
+            <tr>
+              <td><strong>Day 7</strong></td>
+              <td>技术报告定稿与复盘打磨</td>
+              <td>交付最终报告（背景痛点 → v0 教训 → NVIDIA RADIO+PHI-S 原理 → 5 组消融实测表与图 → 原型 Demo 展示 → 下一步扩产路线），准备向 mentor 汇报。</td>
+              <td>本地 CPU</td>
+              <td>0 CU</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout blue">
+        <div class="callout-title">🎯 总结：汇报给 mentor 时，这套 7 天交付能讲出什么硬核故事？</div>
+        <ol>
+          <li><strong>问题定位清晰</strong>：指出为什么原始标签蒸馏会三任务退化与梯度冲突（信号损失 + 过深共享 + 梯度量级差 16×）。</li>
+          <li><strong>方法对标前沿</strong>：完整落地 NVIDIA <strong>AM-RADIO + PHI-S + RADIOv2.5</strong> 核心范式（无标签表征聚合、每教师非线性适配器、Hadamard 正交分布平衡、多分辨率同步、解耦读出）。</li>
+          <li><strong>证据链闭环</strong>：有严格消融（E0–E4）、有梯度范数与特征保真度可视化、有算力压缩账、还有单 Checkpoint 单次前向输出多任务的直观 Demo 原型。</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 1. Theme toggle
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? '🌙 切换深色 / 浅色模式' : '☀️ 切换浅色 / 深色模式';
+  });
+
+  // 2. Scroll spy for sidebar TOC
+  const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+  const sections = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id));
+      }
+    });
+  }, { rootMargin: '-18% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+
+  // 3. Interactive Architecture Node Inspector
+  const nodeInfo = {
+    input: {
+      title: '无标注图像输入（Input & Multi-Resolution）',
+      body: 'Stage 1 <strong>完全不需要任何人工标注</strong>（框、掩码、关键点、深度真值统统不需要）。任意干净的 RGB 图片（如 COCO 20k + NYUv2 5k，未来也可直接接入自有脱敏室内视频帧）都可以喂入。借鉴 RADIOv2.5，训练时从 2–3 个分辨率随机采样，同一批图同步喂给全部教师，消除推理时的“分辨率模式切换”。'
+    },
+    teachers: {
+      title: '冻结大参数专家教师群（Frozen Heterogeneous Teachers）',
+      body: '所有教师全程 <code>eval()</code> + <code>torch.no_grad()</code> + FP16/BF16 推理，不更新任何教师参数。<strong>核心优势：教师之间不需要同架构、不需要同分辨率、也不需要同输出空间</strong>（例如可同时混用 ViT 结构的 DINOv2-L、Depth-Anything-V2-L 与 SAM/SigLIP，或 YOLO26x）。在 Colab A100 40GB 上可直接常驻显存实现在线前向，省去存几百 GB 特征硬盘开销。'
+    },
+    phis: {
+      title: 'PHI-S 分布平衡器（PCA + Hadamard 正交旋转 + 1/φ 统一缩放）',
+      body: '开训前在 2,000 张无标注图上一次性统计每个教师的均值 μᵢ、协方差 PCA 特征向量 Uᵢ 与平均特征值 φᵢ²，保存成几 MB 的 <code>phis_stats.pt</code>。训练时实时做一次极快的矩阵乘法 <code>(1/φᵢ) · H_C Uᵢᵀ (T − μᵢ)</code>：把每个教师的所有通道方差精确拉平为 1.0，<strong>同时严格保持样本间的欧氏距离与夹角余弦不变</strong>，杜绝高方差教师吃掉梯度。'
+    },
+    student: {
+      title: '轻量统一学生骨干（Compact Shared Student Backbone）',
+      body: '真正部署到端侧的核心底座（5M–22M 参数，如 ViT-Small、ConvNeXt-Pico、RepViT 或只取 YOLO26s 的 0–10 层 Backbone）。整张图只跑<strong>一次前向传播</strong>，提取出的统一表征同时承载语义、几何深度与细粒度边界信息。'
+    },
+    adaptors: {
+      title: '每教师专属非线性 Adaptor（Per-Teacher Translators）',
+      body: '解决“异构教师隐空间不对齐”的关键桥梁：为每个教师配置独立的轻量 2 层 MLP / Conv 翻译头（<code>LN → Linear/1×1Conv → GELU → Linear/1×1Conv</code>），并先通过双线性插值把学生特征图对齐到目标教师的空间分辨率。适配器吸收不同任务空间之间的非线性错位，训练结束后可直接丢弃（零部署开销）或保留用于复用教师解码器。'
+    },
+    loss: {
+      title: '双约束表征损失（Cosine + Smooth-L1）',
+      body: '放弃易被大尺度离群值主导的纯 MSE，组合使用 <strong>Cosine 距离（β = 0.7–0.9）</strong> 对齐语义方向 + <strong>Smooth-L1（1 − β）</strong> 对齐稠密幅值。同时在训练日志里实时监控每个教师的余弦保真度、R² 重建率以及回传到骨干的梯度范数比，确保三教师均衡推进、不偏科。'
+    },
+    stage2: {
+      title: 'Stage 2：多任务下游读出（零冲突冻结读出 / 轻 Adapter / 平衡微调）',
+      body: '导入 Stage 1 炼好的统一骨干，按三档递进验证：① <strong>Mode A</strong> 冻结骨干，各任务独立训轻量解码头（0 跨任务梯度冲突，直接检验骨干是否真装下了多任务知识）；② <strong>Mode B</strong> 挂极轻量 Task-Specific LoRA/Adapter（增加 &lt;3% 参数突破小模型容量天花板）；③ <strong>Mode C</strong> 骨干 0.1× 低学习率解冻 + 逐任务梯度归一化端到端精调。最终导出单一 Checkpoint，单次前向出全任务结果！'
+    }
+  };
+
+  const nodes = document.querySelectorAll('.arch-node');
+  const inspector = document.getElementById('nodeInspector');
+  nodes.forEach(n => {
+    n.addEventListener('click', () => {
+      nodes.forEach(x => x.classList.remove('selected'));
+      n.classList.add('selected');
+      const info = nodeInfo[n.dataset.node];
+      if (info) {
+        inspector.innerHTML = `<h5>📌 节点详解：${info.title}</h5><p style="margin:0;">${info.body}</p>`;
+      }
+    });
+  });
+
+  // 4. Interactive PHI-S Simulator
+  const baseA = [2.40, 1.15, 0.55, 0.30, 0.14, 0.06]; // skewed channel variances for Teacher A
+  const baseBUnit = [2.60, 1.05, 0.50, 0.28, 0.12, 0.05]; // skewed shape for Teacher B
+  let curMode = 'raw';
+
+  function renderPhis() {
+    const ratio = Number(document.getElementById('varRatio').value);
+    document.getElementById('varRatioVal').textContent = ratio + '×';
+    const rawA = baseA;
+    const rawB = baseBUnit.map(v => v * ratio);
+
+    let valsA, valsB, shareB, geom, noise, explain;
+    const meanA = rawA.reduce((a,b)=>a+b,0) / rawA.length;
+    const meanB = rawB.reduce((a,b)=>a+b,0) / rawB.length;
+
+    if (curMode === 'raw') {
+      valsA = rawA;
+      valsB = rawB;
+      const totA = rawA.reduce((a,b)=>a+b,0);
+      const totB = rawB.reduce((a,b)=>a+b,0);
+      shareB = ((totB / (totA + totB)) * 100).toFixed(1) + '%（严重主导！）';
+      geom = '100%（但被淹没）';
+      noise = '低';
+      explain = `未做平衡时，教师 B 的总方差是教师 A 的 ${ratio} 倍，MSE 梯度中超过 ${((totB/(totA+totB))*100).toFixed(0)}% 来自教师 B（且集中在 Ch1/Ch2 主通道），教师 A 几乎学不进去。`;
+    } else if (curMode === 'zscore') {
+      valsA = rawA.map(() => 1.0);
+      valsB = rawB.map(() => 1.0);
+      shareB = '50.0%（总能量平衡）';
+      geom = '⚠️ 已扭曲（破坏相对主方向）';
+      noise = '❌ 高（Ch6 被放大 40×！）';
+      explain = '逐通道 Z-Score 虽然把每个通道方差都硬拉成了 1.0，但把方差仅 0.06 的弱/噪声通道 Ch6 强行放大了 40 倍，扭曲了特征空间原本的欧氏距离与语义几何。';
+    } else if (curMode === 'zca') {
+      valsA = rawA.map(() => 1.0);
+      valsB = rawB.map(() => 1.0);
+      shareB = '50.0%（完全去相关）';
+      geom = '❌ 谱被拉平（丢失主次能量）';
+      noise = '❌ 极高（小特征值倒数爆炸）';
+      explain = 'ZCA/PCA 白化用 Λ⁻¹/² 强行把所有特征值拉平到 1，同样会剧烈放大尾部噪声特征值，PHI-S 原论文实测表明白化效果明显差于 PHI-S。';
+    } else {
+      // PHI-S: diag(H Λ H^T) / phi^2 = 1 for every channel, while preserving exact eigenvalue spectrum & orthogonal geometry!
+      valsA = rawA.map(() => 1.0);
+      valsB = rawB.map(() => 1.0);
+      shareB = '50.0%（精确平衡！）';
+      geom = '✅ 100% 严格正交保真';
+      noise = '✅ 无放大（全局单一标量 1/φ）';
+      explain = `PHI-S 先用 PCA + Hadamard 正交旋转将主成分能量均匀分摊到全部通道，再除以统一标量 φ（A: φ=${Math.sqrt(meanA).toFixed(2)}, B: φ=${Math.sqrt(meanB).toFixed(2)}）。每个通道方差都精确等于 1.0，教师 A 与 B 梯度贡献完全 50%/50%，同时不放大任何噪声轴、100% 保持几何夹角与距离比例！`;
+    }
+
+    const maxVal = Math.max(...valsA, ...valsB, 1.2);
+    const drawBars = (elId, arr, color) => {
+      const el = document.getElementById(elId);
+      el.innerHTML = arr.map((v, idx) => {
+        const pct = Math.max(4, Math.min(100, (v / maxVal) * 100));
+        return `<div class="bar-col">
+          <span class="bar-val">${v >= 10 ? v.toFixed(0) : v.toFixed(2)}</span>
+          <div class="bar-fill" style="height:${pct}%; background:${color};"></div>
+          <span class="bar-ch">C${idx+1}</span>
+        </div>`;
+      }).join('');
+    };
+
+    drawBars('chartA', valsA, 'var(--accent)');
+    drawBars('chartB', valsB, 'var(--blue)');
+    document.getElementById('sumA').textContent = 'ΣVar = ' + valsA.reduce((a,b)=>a+b,0).toFixed(2);
+    document.getElementById('sumB').textContent = 'ΣVar = ' + valsB.reduce((a,b)=>a+b,0).toFixed(2);
+    document.getElementById('gradShare').textContent = shareB;
+    document.getElementById('geomPres').textContent = geom;
+    document.getElementById('noiseAmp').textContent = noise;
+    document.getElementById('phisExplain').textContent = explain;
+  }
+
+  document.getElementById('varRatio').addEventListener('input', renderPhis);
+  document.querySelectorAll('#phisModes .mode-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#phisModes .mode-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      curMode = btn.dataset.mode;
+      renderPhis();
+    });
+  });
+  renderPhis();
+
+  // 5. Tabs
+  document.querySelectorAll('.tab-bar').forEach(bar => {
+    const group = bar.dataset.tabs;
+    bar.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = group + ':' + btn.dataset.tab;
+        document.querySelectorAll(`.tab-panel[data-panel^="${group}:"]`).forEach(p => {
+          p.classList.toggle('active', p.dataset.panel === target);
+        });
+      });
+    });
+  });
+
+  // 6. Colab CU Calculator
+  function updateCU() {
+    const t4 = Number(document.getElementById('hrsT4').value);
+    const l4 = Number(document.getElementById('hrsL4').value);
+    const a100 = Number(document.getElementById('hrsA100').value);
+    const cT4 = t4 * 1.4;
+    const cL4 = l4 * 2.2;
+    const cA100 = a100 * 7.5;
+    const total = cT4 + cL4 + cA100;
+
+    document.getElementById('lblT4').textContent = t4 + ' h';
+    document.getElementById('lblL4').textContent = l4 + ' h';
+    document.getElementById('lblA100').textContent = a100 + ' h';
+    document.getElementById('cuT4').textContent = cT4.toFixed(1) + ' CU';
+    document.getElementById('cuL4').textContent = cL4.toFixed(1) + ' CU';
+    document.getElementById('cuA100').textContent = cA100.toFixed(1) + ' CU';
+    document.getElementById('cuTotal').textContent = total.toFixed(1) + ' CU';
+
+    const pct400 = Math.min(100, (total / 400) * 100);
+    const bar = document.getElementById('cuBar');
+    bar.style.width = pct400.toFixed(1) + '%';
+
+    const status = document.getElementById('cuStatus');
+    if (total <= 200) {
+      status.textContent = `✅ 单账号 200 CU 内可跑完（仅占双账号 400 CU 的 ${pct400.toFixed(0)}%）`;
+      status.style.color = 'var(--accent)';
+    } else if (total <= 400) {
+      status.textContent = `⚡ 需用到第二账号接力（占双账号 400 CU 的 ${pct400.toFixed(0)}%）`;
+      status.style.color = 'var(--amber)';
+    } else {
+      status.textContent = `⚠️ 超出双账号 400 CU 预算！建议把部分 A100 任务换到 L4`;
+      status.style.color = 'var(--rose)';
+    }
+  }
+  ['hrsT4', 'hrsL4', 'hrsA100'].forEach(id => document.getElementById(id).addEventListener('input', updateCU));
+  updateCU();
+</script>
+</body>
+</html>

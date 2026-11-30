@@ -1,0 +1,26 @@
+{
+  "gpu_name": "Tesla T4",
+  "amp_dtype": "torch.float16",
+  "batch_size": 8,
+  "total_sec": 154.3,
+  "extracted_samples_this_run": 32,
+  "total_shards_done_on_drive": 1,
+  "target_shards": 1,
+  "drive_dir": "/tmp/smoke_cache_v2",
+  "phis_stats_exists": true,
+  "shards": [
+    {
+      "shard_id": 0,
+      "file": "shard_000.tar",
+      "samples": 32,
+      "gb": 0.151,
+      "indoor": 22,
+      "sources": {
+        "coco": 14,
+        "sun397": 6,
+        "ade20k": 12
+      },
+      "sec": 51.1
+    }
+  ]
+}

@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多教师表征聚合蒸馏与统一多任务端侧感知 · 结项汇报</title>
+  <style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --muted: #475569;
+  --subtle: #64748b;
+  --primary: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --primary-border: #bfdbfe;
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+  --emerald-border: #a7f3d0;
+  --amber: #b45309;
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+  --crimson: #dc2626;
+  --crimson-soft: #fef2f2;
+  --crimson-border: #fecaca;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+.topbar-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+.topbar-meta { font-size: 12px; color: var(--subtle); }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: #1e40af; color: #fff; }
+.kbd {
+  display: inline-block;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Main Reading Layout */
+.layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  max-width: 1460px;
+  margin: 0 auto;
+  gap: 22px;
+  padding: 20px 24px 72px;
+}
+
+/* Sticky Sidebar TOC */
+.sidebar {
+  position: sticky;
+  top: 72px;
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  box-shadow: var(--shadow);
+  max-height: calc(100vh - 94px);
+  overflow-y: auto;
+}
+.toc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.toc-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.toc-total {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.toc-link {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border-left: 3px solid transparent;
+  transition: all 0.14s ease;
+}
+.toc-link:hover { background: var(--surface-soft); color: var(--ink); }
+.toc-link.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-left-color: var(--primary);
+  font-weight: 700;
+}
+.toc-dur { font-size: 10.5px; color: var(--subtle); white-space: nowrap; flex-shrink: 0; }
+.toc-sep { border: 0; border-top: 1px dashed var(--border); margin: 8px 4px; }
+
+/* Slides & Cards */
+.content-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.slide-unit, .appendix-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 26px 24px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 70px;
+}
+.slide-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 11px;
+  margin-bottom: 16px;
+}
+.slide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.slide-num {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.slide-title { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.slide-dur { font-size: 12px; color: var(--subtle); white-space: nowrap; }
+
+.lead-callout {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 9px 9px 0;
+  padding: 11px 15px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #1e3a8a;
+}
+.lead-callout strong { color: var(--ink); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.kpi-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 11px;
+}
+.kpi-card.accent-blue { background: var(--primary-soft); border-color: var(--primary-border); }
+.kpi-card.accent-green { background: var(--emerald-soft); border-color: var(--emerald-border); }
+.kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.kpi-val { font-size: 17px; font-weight: 800; color: var(--ink); margin: 3px 0 2px; letter-spacing: -0.2px; }
+.kpi-card.accent-blue .kpi-val { color: var(--primary); }
+.kpi-card.accent-green .kpi-val { color: var(--emerald); }
+.kpi-sub { font-size: 10.5px; color: var(--subtle); line-height: 1.35; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+.card.blue { background: var(--primary-soft); border-color: var(--primary-border); }
+.card.green { background: var(--emerald-soft); border-color: var(--emerald-border); }
+.card.amber { background: var(--amber-soft); border-color: var(--amber-border); }
+.card.red { background: var(--crimson-soft); border-color: var(--crimson-border); }
+.card h3 { margin: 0 0 7px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.card.blue h3 { color: var(--primary); }
+.card.green h3 { color: #065f46; }
+.card.amber h3 { color: #92400e; }
+.card.red h3 { color: #991b1b; }
+.card ul { margin: 0; padding-left: 17px; font-size: 12.5px; color: var(--muted); }
+.card li { margin-bottom: 4px; }
+.card p { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
+
+/* SVG Container */
+.svg-wrap { margin: 12px 0; }
+.svg-diagram { width: 100%; height: auto; display: block; border-radius: 10px; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 10px 0; border: 1px solid var(--border); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.2px; background: var(--surface); }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { background: #f1f5f9; font-weight: 700; color: var(--ink); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr.hl-row { background: #eff6ff; }
+tr.hl-green { background: #ecfdf5; }
+tr.hl-red { background: #fef2f2; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+.tag-green { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.tag-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+.tag-red { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+/* Visual Gallery with Exact CSS-Grid Chinese Column Headers */
+.vis-block {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.vis-col-headers {
+  display: grid;
+  gap: 2px;
+  background: #e2e8f0;
+  border-bottom: 1px solid var(--border);
+}
+.vis-col-h {
+  background: #f1f5f9;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 4px;
+  line-height: 1.25;
+}
+.vis-col-h.hl { background: #dbeafe; color: var(--primary); }
+.vis-col-h.hl-green { background: #d1fae5; color: #065f46; }
+.vis-col-h.hl-red { background: #fee2e2; color: #b91c1c; }
+.vis-col-h small { display: block; font-size: 10px; font-weight: 500; color: var(--subtle); margin-top: 1px; }
+.vis-img {
+  width: 100%;
+  display: block;
+  cursor: zoom-in;
+  transition: opacity 0.15s ease;
+}
+.vis-img:hover { opacity: 0.96; }
+.vis-caption {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  border-top: 1px solid var(--border);
+}
+.vis-caption strong { color: var(--ink); }
+
+/* Appendix Code Blocks */
+.code-box {
+  position: relative;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin: 8px 0 14px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.8px;
+  line-height: 1.5;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* Presentation Mode */
+body.present-mode { background: #eef2f7; overflow: hidden; }
+body.present-mode .sidebar,
+body.present-mode #appendix { display: none !important; }
+body.present-mode .layout {
+  display: block;
+  max-width: 1360px;
+  padding: 8px 20px 60px;
+  height: calc(100vh - 54px);
+  overflow-y: auto;
+}
+body.present-mode .slide-unit {
+  display: none;
+  margin: 0 auto;
+  padding: 15px 22px 16px;
+}
+body.present-mode .slide-unit.active-slide { display: block; }
+body.present-mode .slide-head { padding-bottom: 8px; margin-bottom: 10px; }
+body.present-mode .slide-title { font-size: 18.5px; }
+body.present-mode .lead-callout { padding: 8px 13px; margin-bottom: 10px; font-size: 13px; }
+body.present-mode .kpi-grid { margin-bottom: 10px; }
+body.present-mode .card { padding: 10px 13px; }
+body.present-mode .card li, body.present-mode .card p { font-size: 12px; margin-bottom: 3px; }
+body.present-mode .svg-wrap { margin: 7px 0; }
+body.present-mode .svg-diagram { max-height: 350px; width: auto; max-width: 100%; margin: 0 auto; }
+body.present-mode #slide-2 .svg-diagram { max-height: 245px; }
+body.present-mode #slide-5 .svg-diagram { max-height: 205px; }
+body.present-mode #slide-8 .vis-img { max-height: 245px; object-fit: contain; background: #f8fafc; }
+body.present-mode .vis-block { margin: 7px 0; }
+body.present-mode .vis-caption { padding: 6px 10px; font-size: 11px; }
+
+.pres-bar {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  padding: 7px 14px;
+  border-radius: 99px;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  font-size: 12.5px;
+}
+body.present-mode .pres-bar { display: flex; }
+.pres-bar button {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pres-bar button:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* Lightbox Modal */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(15, 23, 42, 0.88);
+  padding: 26px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 96vw;
+  max-height: 84vh;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+.lightbox-cap { color: #e2e8f0; font-size: 13px; text-align: center; max-width: 1100px; }
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 22px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; }
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .topbar, .sidebar, .pres-bar, .lightbox, .copy-btn { display: none !important; }
+  body { background: #fff; }
+  .layout { display: block; padding: 0; max-width: none; }
+  .slide-unit { display: block !important; break-after: page; box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 16px; }
+  #appendix { break-before: page; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-badge">结项汇报</span>
+      <span class="topbar-title">多教师表征聚合蒸馏 → 统一多任务感知架构定案</span>
+      <span class="topbar-meta">2026-11-30 · 9 页 · 15 分钟</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-present-toggle" class="btn btn-primary" type="button">投屏模式 <span class="kbd">P</span></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="目录导航">
+      <div class="toc-header">
+        <span class="toc-title">汇报目录（9 页）</span>
+        <span class="toc-total">共 15.0 分钟</span>
+      </div>
+      <ul class="toc-list">
+        <li><a class="toc-link active" href="#slide-1"><span>1. 结项总览与最终架构</span><span class="toc-dur">1.5m</span></a></li>
+        <li><a class="toc-link" href="#slide-2"><span>2. AM-RADIO + PHI-S 原理</span><span class="toc-dur">2.0m</span></a></li>
+        <li><a class="toc-link" href="#slide-3"><span>3. Stage 2 读出与 Neck 解耦</span><span class="toc-dur">1.5m</span></a></li>
+        <li><a class="toc-link" href="#slide-4"><span>4. 数据、多教师与基座边界</span><span class="toc-dur">2.0m</span></a></li>
+        <li><a class="toc-link" href="#slide-5"><span>5. 检测专章：真四合一底座</span><span class="toc-dur">2.0m</span></a></li>
+        <li><a class="toc-link" href="#slide-6"><span>6. 姿态与人脸 5 点终审</span><span class="toc-dur">2.0m</span></a></li>
+        <li><a class="toc-link" href="#slide-7"><span>7. 真实推理：6 能力与局限</span><span class="toc-dur">1.5m</span></a></li>
+        <li><a class="toc-link" href="#slide-8"><span>8. 同图多维实景对照</span><span class="toc-dur">1.5m</span></a></li>
+        <li><a class="toc-link" href="#slide-9"><span>9. 落地选型、合规与权重</span><span class="toc-dur">1.0m</span></a></li>
+      </ul>
+      <hr class="toc-sep" />
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#appendix"><span>附录：过程结论、详表与命令</span><span class="toc-dur">阅读态</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="content-col">
+
+      <!-- ==================== SLIDE 1 ==================== -->
+      <section class="slide-unit" id="slide-1">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">01 / 09</span> 结项总览 · 交付定案</div>
+            <h1 class="slide-title">最终架构定案：「5 合 1」共享底座 + 1 路极轻姿态微旁路</h1>
+          </div>
+          <span class="slide-dur">预计 1.5 分钟</span>
+        </div>
+
+        <div class="lead-callout">
+          <strong>核心结论：</strong>通过 <strong>AM-RADIO</strong>（多基础模型表征聚合框架）+ <strong>精确 PHI-S</strong>（正交方差归一化方法）在 6 万无标注图上完成 5 位大教师（1,357M 参数）表征预蒸馏，并落地于原生四级金字塔主干 <strong>ConvNeXt-Tiny</strong>（端侧卷积主干，384×512 主分辨率），我们以单次主干前向实现 <strong>5 项核心能力无损共生</strong>（80 类物体检测 + 13 类语义分割 + 米制深度 + 3D 表面法线 + 人脸检测与 5 关键点），再复用底座人框级联 1 路独立 <strong>RTMPose</strong>（自顶向下 17 点人体姿态微模型），达成全部 6 项视觉能力零遗忘交付。
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card accent-blue">
+            <div class="kpi-label">80 类物体检测 (COCO)</div>
+            <div class="kpi-val">36.35 AP</div>
+            <div class="kpi-sub">达单任务全微调 97.8%<br/>行人 AP 46.08 (99.5%)</div>
+          </div>
+          <div class="kpi-card accent-green">
+            <div class="kpi-label">13 类语义分割 (NYUv2)*</div>
+            <div class="kpi-val">63.86%</div>
+            <div class="kpi-sub">反超纯稠密上界 +1.32 pp<br/>跨任务正迁移本项目新高</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">单目米制深度 (NYUv2)*</div>
+            <div class="kpi-val">0.1194</div>
+            <div class="kpi-sub">AbsRel ↓ · δ1 = 0.8733<br/>同分保留率 97.7%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">3D 表面法线 (NYUv2)*</div>
+            <div class="kpi-val">18.27°</div>
+            <div class="kpi-sub">均角误差 ↓ · 保留 97.6%<br/>综合相对均值 Δm -0.89%</div>
+          </div>
+          <div class="kpi-card accent-green">
+            <div class="kpi-label">人脸+5点 (WIDER FACE)</div>
+            <div class="kpi-val">75.18 Hard</div>
+            <div class="kpi-sub">Easy 92.9 / Med 91.0<br/>冻结 P2-P4 · 0.0% 遗忘</div>
+          </div>
+          <div class="kpi-card accent-blue">
+            <div class="kpi-label">17 点人体姿态 (COCO)</div>
+            <div class="kpi-val">67.06 AP</div>
+            <div class="kpi-sub">RTMPose-s (t 档 62.55)<br/>0.0% 底座遗忘</div>
+          </div>
+        </div>
+        <div style="font-size:10.5px; color:#64748b; margin:-8px 0 8px;">*注：NYUv2（室内 RGB-D 多任务基准）384×512 指标按同分辨率上采样对照协议评测，与原生 480×640 分辨率扫描严格分列；Δm 为相对同基线多任务平均相对增幅（Maninis 口径）。</div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 378" class="svg-diagram" role="img" aria-label="最终五合一加一路姿态微旁路系统架构拓扑图">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <!-- Top dashed RGB crop path cleanly above outer frame with white pill mask -->
+  <path d="M 68 122 L 68 16 L 724 16 L 724 128" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <rect x="330" y="6" width="224" height="19" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="442" y="19" text-anchor="middle" font-size="9.8" font-weight="600" fill="#475569">原图像素级仿射裁剪（256×192 / 人）</text>
+
+  <!-- Outer frame for 5-in-1 shared forward -->
+  <rect x="142" y="34" width="560" height="254" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="156" y="54" font-size="11.8" font-weight="700" fill="#1d4ed8">单次前向共享核心（5 合 1：32.60M / 101.36 GFLOPs，前四项 0.00% 遗忘）</text>
+
+  <!-- Input RGB -->
+  <rect x="12" y="122" width="112" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="68" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">输入 RGB 图像</text>
+  <text x="68" y="167" text-anchor="middle" font-size="11.5" fill="#1d4ed8" font-weight="700">384 × 512</text>
+  <text x="68" y="184" text-anchor="middle" font-size="10" fill="#64748b">原生高分实证甜点</text>
+
+  <!-- Arrow RGB -> Backbone -->
+  <line x1="124" y1="159" x2="154" y2="159" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Shared Backbone -->
+  <rect x="158" y="96" width="204" height="126" rx="10" fill="#1d4ed8" stroke="#1e40af" stroke-width="1.5"/>
+  <text x="260" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ConvNeXt-Tiny 共享主干</text>
+  <text x="260" y="140" text-anchor="middle" font-size="10.8" fill="#dbeafe">28.86M 参数 · 34.91 GFLOPs</text>
+  <rect x="168" y="150" width="184" height="24" rx="5" fill="#1e40af"/>
+  <text x="260" y="166" text-anchor="middle" font-size="10" fill="#eff6ff">5 教师 PHI-S 预蒸馏 + 四合一微调</text>
+  <text x="260" y="194" text-anchor="middle" font-size="10.2" fill="#bfdbfe">原生金字塔 P2(s4) / P3(s8)</text>
+  <text x="260" y="210" text-anchor="middle" font-size="10.2" fill="#bfdbfe">P4(s16) / P5(s32)</text>
+
+  <!-- Branch 1: Detection -->
+  <path d="M 362 124 L 402 124 L 402 93 L 430 93" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <rect x="434" y="65" width="256" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="445" y="84" font-size="11.5" font-weight="700" fill="#0f172a">① 80 类物体检测头（FCOS 无锚头）</text>
+  <text x="445" y="101" font-size="10.2" fill="#475569">+1.31M / +7.00G · AP <tspan font-weight="700" fill="#1d4ed8">36.35</tspan> (97.8%)</text>
+  <text x="445" y="116" font-size="10.2" fill="#059669" font-weight="600">行人检测 person AP 46.08 (99.5% 保留)</text>
+
+  <!-- Branch 2: 3 Dense Heads -->
+  <line x1="362" y1="159" x2="430" y2="159" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <rect x="434" y="131" width="256" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="445" y="150" font-size="11.5" font-weight="700" fill="#0f172a">②–④ 稠密感知三头（P2–P5 金字塔）</text>
+  <text x="445" y="167" font-size="10.2" fill="#475569">+1.59M / +44.05G · 同分 Δm <tspan font-weight="700" fill="#059669">-0.89%</tspan></text>
+  <text x="445" y="183" font-size="10.2" fill="#0f172a">分割 <tspan font-weight="700" fill="#059669">63.86%</tspan> · 深度 <tspan font-weight="700">0.1194</tspan> · 法线 <tspan font-weight="700">18.27°</tspan></text>
+
+  <!-- Branch 3: Frozen P2-P4 Face Head -->
+  <path d="M 362 194 L 402 194 L 402 236 L 430 236" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <rect x="434" y="201" width="256" height="74" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="445" y="220" font-size="11.5" font-weight="700" fill="#065f46">⑤ 人脸检测 + 5 关键点（冻结 P2–P4）</text>
+  <text x="445" y="237" font-size="10.2" fill="#065f46">+0.84M / +15.39G* · 严格 <tspan font-weight="700">0.00% 遗忘</tspan></text>
+  <text x="445" y="253" font-size="10.2" fill="#047857" font-weight="700">WIDER FACE 92.87 / 91.01 / 75.18</text>
+  <text x="445" y="267" font-size="9.3" fill="#065f46">(*换深度可分离卷积预计压至 ~2–4G)</text>
+
+  <!-- Pose Bypass Cascade -->
+  <path d="M 690 93 L 724 93 L 724 128 L 750 128" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+  <rect x="754" y="72" width="214" height="128" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="861" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">⑥ 17 点人体姿态微旁路</text>
+  <text x="861" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">RTMPose-s / RTMPose-t</text>
+  <text x="861" y="132" text-anchor="middle" font-size="10" fill="#78350f">复用四合一人框 · 0.00% 底座遗忘</text>
+  <line x1="770" y1="142" x2="952" y2="142" stroke="#fde68a" stroke-width="1"/>
+  <text x="861" y="159" text-anchor="middle" font-size="10.2" fill="#0f172a">RTMPose-s: <tspan font-weight="700" fill="#b45309">67.06 AP</tspan> (+1.33G×N)</text>
+  <text x="861" y="176" text-anchor="middle" font-size="10.2" fill="#0f172a">RTMPose-t: <tspan font-weight="700" fill="#b45309">62.55 AP</tspan> (+0.69G×N)</text>
+  <text x="861" y="191" text-anchor="middle" font-size="9.2" fill="#b45309">NVIDIA L4 批量耗时 1.63–1.86 ms (FP16)</text>
+
+  <!-- Bottom Alternative Profile B bar (widened cleanly across full width, 2 crisp lines, zero clipping) -->
+  <rect x="12" y="302" width="956" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="28" y="324" font-size="11.5" font-weight="700" fill="#334155">低算力备选档（4 合 1 核心 + 2 路微旁路 · 适用于严格 &lt; 90 GFLOPs 或室内近中距 ≥32px 场景）</text>
+  <text x="28" y="344" font-size="10.5" fill="#475569">将 ⑤ 冻结人脸头替换为独立 <tspan font-weight="700" fill="#0f172a">YuNet（MIT 开源极轻人脸检测器，+0.053M / +0.688G @640，室内 ≥32px 87.15）</tspan> + RTMPose-t</text>
+  <text x="28" y="361" font-size="10.5" fill="#475569">→ N=4 人全系统仅 <tspan font-weight="700" fill="#1d4ed8">35.14M / 89.40 GFLOPs</tspan>，NVIDIA L4 全管线延迟预计约 <tspan font-weight="700" fill="#059669">29–30 ms（&gt; 33 FPS）</tspan>（全 FP16 基线实测 29.12 ms）。</text>
+</svg></div>
+      </section>
+
+      <!-- ==================== SLIDE 2 ==================== -->
+      <section class="slide-unit" id="slide-2">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">02 / 09</span> 方法原理 · 特征图蒸馏与方差归一化</div>
+            <h1 class="slide-title">为什么采用 AM-RADIO + 精确 PHI-S 与两阶段划分？</h1>
+          </div>
+          <span class="slide-dur">预计 2.0 分钟</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="card red">
+            <h3>为什么不能直接部署现成模型、硬伪标签联合或直接 MSE 蒸馏？</h3>
+            <ul>
+              <li><strong>现成模型无法兼顾端侧与多任务</strong>：6 套独立单任务模型重复计算主干（仅 3 稠密任务即需 69–90M+ 参数且无跨任务正迁移）；1,357M 教师组无法端侧运行，官方 AM-RADIO 权重亦多为重型 ViT-B/L/H，缺少原生多尺度卷积底座与 3D 法线/室内深度覆盖。</li>
+              <li><strong>硬标签共享与直接 MSE 均已证伪</strong>：早期 <strong>YOLO26</strong>（单阶段多任务视觉模型）硬共享联合训练综合 Δm 掉点 <strong>-6.02%</strong>（调权与热身呈“伤害守恒”）；而 5 教师原始方差跨度高达 <strong>49,877 倍</strong>（<strong>DINOv2</strong> 自监督教师中层 <strong>0.0377</strong> vs 深度教师 <strong>1,880.38</strong>），直接 MSE 会让深度垄断 <strong>99.3%</strong> 骨干梯度（倍比 <strong>981×</strong>），分割倒跌 <strong>-3.50 pp</strong>、开放零样本崩至 <strong>2.8%</strong>。</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>精确 PHI-S 如何工作？为什么多适配器设计 + 两阶段划分必要？</h3>
+            <ul>
+              <li><strong>精确 PHI-S 变换</strong>：对教师特征先减均值 <code>μ</code> 并做主成分正交基 <code>U</code> 去相关，再乘归一化 Hadamard 矩阵 <code>H</code>（含 1152 维 Paley 构造）并按各向同性均方根标量 <code>1/φ</code> 缩放，使所有教师通道方差严格为 <strong>1.0</strong>、余弦几何误差 <strong>&lt; 1.25×10⁻⁶</strong> 且支持精确逆变换。</li>
+              <li><strong>多适配器（训练挂载、推理丢弃）</strong>：每位教师配独立 2 层非线性 MLP 适配器吸收架构与网格差异；Stage 1 结束即<strong>全部丢弃空间适配器</strong>，推理期零参数、零算力开销。</li>
+              <li><strong>两阶段划分价值</strong>：Stage 1 用 6 万无标注图一次沉淀通用几何+语义底座；Stage 2 免跑 1,357M 教师，低成本按需读出多任务。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 416" class="svg-diagram" role="img" aria-label="AM-RADIO加精确PHI-S表征聚合蒸馏与两阶段架构划分原理图">
+  <defs>
+    <marker id="p2-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="p2-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="p2-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- STAGE 1 CONTAINER -->
+  <rect x="8" y="8" width="964" height="256" rx="12" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.6"/>
+  <rect x="8" y="8" width="964" height="30" rx="10" fill="#1d4ed8"/>
+  <text x="22" y="28" font-size="12.5" font-weight="700" fill="#ffffff">Stage 1 · 无标注多教师特征图预蒸馏（60,000 室内偏重样本 · 零人工标注 · 支持教师热插拔）</text>
+
+  <!-- Shared Input RGB Pill at top of Stage 1 feeding BOTH Teachers (left) and Student (right) -->
+  <rect x="410" y="44" width="160" height="22" rx="11" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="490" y="59" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1d4ed8">共享输入：无标注 RGB 图像</text>
+  <path d="M 410 55 L 136 55 L 136 69" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#p2-slate)"/>
+  <path d="M 570 55 L 882 55 L 882 77" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#p2-blue)"/>
+
+  <!-- 5 Teachers -->
+  <rect x="20" y="72" width="234" height="182" rx="9" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="137" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">5 位冻结异构教师 (1,357M)</text>
+  <rect x="29" y="98" width="216" height="25" rx="5" fill="#eff6ff"/>
+  <text x="36" y="114" font-size="10" fill="#1e3a8a"><tspan font-weight="700">SigLIP-SO400M</tspan> · 开放语义 [27²]</text>
+  <rect x="29" y="127" width="216" height="25" rx="5" fill="#eff6ff"/>
+  <text x="36" y="143" font-size="10" fill="#1e3a8a"><tspan font-weight="700">DINOv2-Large</tspan> · 结构+中层 [37²]</text>
+  <rect x="29" y="156" width="216" height="25" rx="5" fill="#eff6ff"/>
+  <text x="36" y="172" font-size="10" fill="#1e3a8a"><tspan font-weight="700">Depth-Anything-V2</tspan> · 深度 [48²]</text>
+  <rect x="29" y="185" width="216" height="25" rx="5" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="36" y="201" font-size="10" fill="#065f46"><tspan font-weight="700">+ SAM2.1-Hiera-L</tspan> · 边界 [48²]</text>
+  <rect x="29" y="214" width="216" height="25" rx="5" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="36" y="230" font-size="10" fill="#065f46"><tspan font-weight="700">+ DSINE</tspan> · 3D 表面法线 [48²]</text>
+
+  <!-- Arrow Teachers -> PHI-S -->
+  <line x1="254" y1="163" x2="278" y2="163" stroke="#1d4ed8" stroke-width="2" marker-end="url(#p2-blue)"/>
+
+  <!-- PHI-S Box (widened to 274px with crisp margin-safe text) -->
+  <rect x="282" y="72" width="274" height="182" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="419" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">精确 PHI-S 目标归一化（PCA + Hadamard）</text>
+  <rect x="292" y="97" width="254" height="38" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="300" y="112" font-size="10" font-weight="700" fill="#b91c1c">痛点：原始特征方差跨度 49,877 倍</text>
+  <text x="300" y="127" font-size="9.5" fill="#991b1b">深度 1,880.4 vs DINO 中层 0.038 → MSE 失衡</text>
+  <rect x="292" y="141" width="254" height="58" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="300" y="156" font-size="10" font-weight="700" fill="#1e40af">正交旋转 + 各向同性缩放（均方根 σ=φ）</text>
+  <text x="300" y="172" font-size="10" font-family="monospace" fill="#0f172a">T̃ = (1/φ) · (X − μ) · U · Hᵀ</text>
+  <text x="300" y="188" font-size="9.5" fill="#1e3a8a">每通道方差 = 1.0 · 余弦误差 &lt; 1.25×10⁻⁶</text>
+  <rect x="292" y="205" width="254" height="40" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="300" y="220" font-size="9.6" font-weight="700" fill="#065f46">损失：0.7 余弦 + 0.3 Smooth-L1（组等权）</text>
+  <text x="300" y="236" font-size="9.3" fill="#065f46">梯度比 981× → 1.39–2.07×(3T) / 4.01×(5T)</text>
+
+  <!-- Loss Matching Arrow between PHI-S Target and Adapters -->
+  <line x1="558" y1="163" x2="594" y2="163" stroke="#059669" stroke-width="2" marker-end="url(#p2-green)" marker-start="url(#p2-green)"/>
+  <text x="576" y="151" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">损失匹配</text>
+
+  <!-- Adapters (Training only -> Discarded) -->
+  <rect x="598" y="72" width="176" height="182" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="686" y="90" text-anchor="middle" font-size="11.2" font-weight="700" fill="#92400e">多教师独立 MLP 适配器</text>
+  <text x="686" y="105" text-anchor="middle" font-size="9.5" fill="#78350f">LN → Linear → GELU → Linear</text>
+  <rect x="608" y="112" width="156" height="72" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <text x="615" y="128" font-size="9.6" fill="#334155">• 吸收 ViT/CNN 维度差异</text>
+  <text x="615" y="144" font-size="9.6" fill="#334155">• 双线性插值对齐多网格</text>
+  <text x="615" y="160" font-size="9.6" fill="#334155">• 独立投射互不挤占通道</text>
+  <text x="615" y="176" font-size="9.6" fill="#334155">• 热插拔教师仅增删头</text>
+  <rect x="608" y="191" width="156" height="54" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="686" y="208" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">训练结束丢弃空间适配器</text>
+  <text x="686" y="223" text-anchor="middle" font-size="9.5" fill="#991b1b">推理期 0 参数 / 0 算力开销</text>
+  <text x="686" y="237" text-anchor="middle" font-size="9" fill="#64748b">(按需留 SigLIP 摘要头做零样本)</text>
+
+  <!-- CORRECT FORWARD ARROW: Student Backbone -> Adapters -->
+  <line x1="806" y1="163" x2="776" y2="163" stroke="#1d4ed8" stroke-width="2.1" marker-end="url(#p2-blue)"/>
+  <text x="791" y="151" text-anchor="middle" font-size="8.8" font-weight="700" fill="#1d4ed8">学生特征</text>
+
+  <!-- Student Backbone -->
+  <rect x="810" y="80" width="148" height="166" rx="10" fill="#1d4ed8"/>
+  <text x="884" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">统一学生骨干</text>
+  <text x="884" y="126" text-anchor="middle" font-size="10.5" fill="#dbeafe">ViT-Small (21.7M)</text>
+  <text x="884" y="142" text-anchor="middle" font-size="10" fill="#93c5fd">或</text>
+  <text x="884" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">ConvNeXt-Tiny</text>
+  <text x="884" y="177" text-anchor="middle" font-size="10" fill="#dbeafe">(28.9M · 原生金字塔)</text>
+  <rect x="820" y="192" width="128" height="40" rx="6" fill="#1e40af"/>
+  <text x="884" y="209" text-anchor="middle" font-size="9.6" fill="#eff6ff">与教师架构完全解耦</text>
+  <text x="884" y="224" text-anchor="middle" font-size="9.6" fill="#bfdbfe">单套特征库复用换底座</text>
+
+  <!-- Handoff arrow Stage 1 -> Stage 2 -->
+  <line x1="884" y1="246" x2="884" y2="294" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#p2-blue)"/>
+  <rect x="648" y="269" width="226" height="21" rx="5" fill="#dbeafe"/>
+  <text x="761" y="283" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e40af">仅迁移干净学生骨干（零教师依赖）</text>
+
+  <!-- STAGE 2 CONTAINER -->
+  <rect x="8" y="300" width="964" height="108" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <rect x="8" y="300" width="964" height="27" rx="10" fill="#059669"/>
+  <text x="22" y="318" font-size="12" font-weight="700" fill="#ffffff">Stage 2 · 低标注多任务读出与能力扩展（免跑大教师，按业务选冻结 / LoRA / 平衡联合微调）</text>
+
+  <rect x="22" y="336" width="294" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="34" y="355" font-size="11.2" font-weight="700" fill="#0f172a">冻结骨干 / LoRA 轻量读出</text>
+  <text x="34" y="372" font-size="10" fill="#475569">0 跨任务冲突 · 0 零样本漂移 · 合并无开销</text>
+  <text x="34" y="388" font-size="9.8" fill="#059669">适用：多租户切换、快速新增人脸 5 点分支</text>
+
+  <rect x="334" y="336" width="304" height="62" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="346" y="355" font-size="11.2" font-weight="700" fill="#1d4ed8">特征级梯度平衡联合微调（核心底座）</text>
+  <text x="346" y="372" font-size="10" fill="#1e3a8a">一次前向联合输出：80 类检测+分割+深度+法线</text>
+  <text x="346" y="388" font-size="9.8" fill="#1d4ed8">检测 97.8% 保留 · 分割正迁移至 63.86%</text>
+
+  <rect x="656" y="336" width="302" height="62" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="668" y="355" font-size="11.2" font-weight="700" fill="#92400e">任务物理边界解耦（不强行硬共享）</text>
+  <text x="668" y="372" font-size="10" fill="#78350f">3D 法线独立通路 · 人脸冻结直挂 P2–P4</text>
+  <text x="668" y="388" font-size="9.8" fill="#b45309">17 点人体姿态复用人框级联 RTMPose 微旁路</text>
+</svg></div>
+        <div class="svg-wrap"><svg viewBox="0 0 980 264" class="svg-diagram" role="img" aria-label="精确PHI-S消除梯度失衡与恢复开放语义实测图表">
+  <!-- Left Card -->
+  <rect x="6" y="4" width="464" height="254" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="20" y="25" font-size="12" font-weight="700" fill="#0f172a">跨教师骨干梯度最大/最小倍比（对数纵轴，越近 1× 越均衡）</text>
+  <line x1="58" y1="220.0" x2="435" y2="220.0" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="224.0" text-anchor="end" font-size="9.8" fill="#64748b">1×</text><line x1="58" y1="195.5" x2="435" y2="195.5" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="199.5" text-anchor="end" font-size="9.8" fill="#64748b">3×</text><line x1="58" y1="168.6" x2="435" y2="168.6" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="172.6" text-anchor="end" font-size="9.8" fill="#64748b">10×</text><line x1="58" y1="117.1" x2="435" y2="117.1" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="121.1" text-anchor="end" font-size="9.8" fill="#64748b">100×</text><line x1="58" y1="65.7" x2="435" y2="65.7" stroke="#e2e8f0" stroke-width="1"/><text x="52" y="69.7" text-anchor="end" font-size="9.8" fill="#64748b">1000×</text>
+  <rect x="58" y="199.5" width="377" height="20.5" fill="#ecfdf5" opacity="0.9"/>
+  <polyline points="68.0,68.1 118.6,69.4 169.1,72.8 219.7,84.0 270.3,72.4 320.9,66.1 371.4,80.0 422.0,77.8" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6,4"/>
+  <polyline points="68.0,206.6 118.6,208.3 169.1,209.1 219.7,204.5 270.3,204.6 320.9,205.2 371.4,204.7 422.0,203.8" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+  <circle cx="68.0" cy="68.1" r="3.4" fill="#dc2626"/><circle cx="118.6" cy="69.4" r="3.4" fill="#dc2626"/><circle cx="169.1" cy="72.8" r="3.4" fill="#dc2626"/><circle cx="219.7" cy="84.0" r="3.4" fill="#dc2626"/><circle cx="270.3" cy="72.4" r="3.4" fill="#dc2626"/><circle cx="320.9" cy="66.1" r="3.4" fill="#dc2626"/><circle cx="371.4" cy="80.0" r="3.4" fill="#dc2626"/><circle cx="422.0" cy="77.8" r="3.4" fill="#dc2626"/>
+  <circle cx="68.0" cy="206.6" r="3.4" fill="#1d4ed8"/><circle cx="118.6" cy="208.3" r="3.4" fill="#1d4ed8"/><circle cx="169.1" cy="209.1" r="3.4" fill="#1d4ed8"/><circle cx="219.7" cy="204.5" r="3.4" fill="#1d4ed8"/><circle cx="270.3" cy="204.6" r="3.4" fill="#1d4ed8"/><circle cx="320.9" cy="205.2" r="3.4" fill="#1d4ed8"/><circle cx="371.4" cy="204.7" r="3.4" fill="#1d4ed8"/><circle cx="422.0" cy="203.8" r="3.4" fill="#1d4ed8"/>
+  <text x="64" y="217.5" text-anchor="start" font-size="9.3" font-weight="700" fill="#059669">健康均衡区 (&lt; 2.5×)</text>
+  <text x="235" y="94.4" text-anchor="middle" font-size="9.8" font-weight="700" fill="#dc2626">无归一化直接 MSE (440×–981×)</text>
+  <text x="68.0" y="60.1" font-size="9.8" font-weight="700" fill="#dc2626">900×</text>
+  <text x="320.9" y="58.1" text-anchor="middle" font-size="9.8" font-weight="700" fill="#dc2626">981×</text>
+  <text x="422.0" y="92.8" text-anchor="end" font-size="9.8" font-weight="700" fill="#dc2626">末轮 582×</text>
+  <text x="422.0" y="193.8" text-anchor="end" font-size="10.2" font-weight="700" fill="#1d4ed8">精确 PHI-S: 2.07×</text>
+  <text x="68.0" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 1</text><text x="118.6" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 2</text><text x="169.1" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 3</text><text x="219.7" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 4</text><text x="270.3" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 5</text><text x="320.9" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 6</text><text x="371.4" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 7</text><text x="422.0" y="237" text-anchor="middle" font-size="9.8" fill="#64748b">Ep 8</text>
+  <text x="20" y="252" font-size="9.5" fill="#64748b">注：6 万图扩容后 3 教师 ViT-S 末轮倍比降至 1.39×–1.58×（5 教师 ConvNeXt 为 4.01×）。</text>
+
+  <!-- Right Card -->
+  <rect x="486" y="4" width="488" height="254" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="500" y="25" font-size="12" font-weight="700" fill="#0f172a">开放词表零样本分类（Pets-37 37类宠物集 Top-1 ↑）</text>
+  <line x1="534" y1="220.0" x2="948" y2="220.0" stroke="#e2e8f0" stroke-width="1"/><text x="528" y="224.0" text-anchor="end" font-size="9.8" fill="#64748b">0%</text><line x1="534" y1="170.2" x2="948" y2="170.2" stroke="#e2e8f0" stroke-width="1"/><text x="528" y="174.2" text-anchor="end" font-size="9.8" fill="#64748b">20%</text><line x1="534" y1="120.3" x2="948" y2="120.3" stroke="#e2e8f0" stroke-width="1"/><text x="528" y="124.3" text-anchor="end" font-size="9.8" fill="#64748b">40%</text><line x1="534" y1="70.5" x2="948" y2="70.5" stroke="#e2e8f0" stroke-width="1"/><text x="528" y="74.5" text-anchor="end" font-size="9.8" fill="#64748b">60%</text>
+  <line x1="534" y1="213.3" x2="948" y2="213.3" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <rect x="564" y="213.0" width="76" height="7.0" rx="5" fill="#dc2626"/><text x="602" y="206.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">2.8%</text><text x="602" y="237" text-anchor="middle" font-size="10" fill="#334155">6 千图无归一化 MSE</text><rect x="690" y="162.7" width="76" height="57.3" rx="5" fill="#1d4ed8"/><text x="728" y="155.7" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">23.0%</text><text x="728" y="237" text-anchor="middle" font-size="10" fill="#334155">6 千图精确 PHI-S</text><rect x="816" y="81.9" width="76" height="138.1" rx="5" fill="#059669"/><text x="854" y="74.9" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">55.4%</text><text x="854" y="237" text-anchor="middle" font-size="10" fill="#334155">6 万图精确 PHI-S</text>
+  <!-- Drawn AFTER bars in clear left/middle gap so zero occlusion -->
+  <rect x="646" y="196.3" width="106" height="15" rx="4" fill="#ffffff" opacity="0.92"/>
+  <text x="699" y="207.3" text-anchor="middle" font-size="9.3" font-weight="600" fill="#475569">随机猜测基线 2.7%</text>
+  <text x="500" y="252" font-size="9.5" fill="#64748b">单变量：列1→列2 仅加精确 PHI-S（2.8%→23.0%）；列2→列3 仅扩 10×无标注图（→55.4%）。</text>
+</svg></div>
+      </section>
+
+      <!-- ==================== SLIDE 3 ==================== -->
+      <section class="slide-unit" id="slide-3">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">03 / 09</span> 下游读出与解码架构 · 适配模式与解耦边界</div>
+            <h1 class="slide-title">Stage 2 三种骨干适配模式与 Neck 分组解耦实证</h1>
+          </div>
+          <span class="slide-dur">预计 1.5 分钟</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="card green">
+            <h3>模式 A · 100% 冻结骨干读出</h3>
+            <p><span class="tag tag-green">0 冲突</span> <span class="tag tag-green">0 零样本漂移</span></p>
+            <ul>
+              <li>仅训练极轻量下游预测头，共享骨干权重完全不动。</li>
+              <li>6 万图预蒸馏后，<strong>纯冻结态在 NYUv2 上即反超 3 套独立全微调单任务模型</strong>（Δm +2.63%～+6.21%）。</li>
+              <li>同样支撑后续零遗忘直挂 P2–P4 人脸 5 点头。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>模式 B · 可逆低秩残差（LoRA）</h3>
+            <p><span class="tag tag-blue">卸载 0.0 pp 漂移</span> <span class="tag tag-blue">合并 0 延迟</span></p>
+            <ul>
+              <li>在冻结骨干全部线性层注入 rank=16 残差分支（保留 Stage 1 通用语义底座）。</li>
+              <li>实测卸载回退开放零样本漂移严格 <strong>0.0 pp</strong>（CIFAR-10 57.2% / Pets-37 43.5%）；部署态静态合并入线性层后 FP32 最大误差 <strong>4.4×10⁻⁵</strong>，A100 <code>@288×384 compile+FP16</code> 延迟由 2.29 ms 降至 <strong>1.89 ms</strong>（零旁路开销）。</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>模式 C · 特征级梯度平衡联合微调</h3>
+            <p><span class="tag tag-blue">最高精度</span> <span class="tag tag-green">同卡提速 2.12×</span></p>
+            <ul>
+              <li>前 5 轮冻结骨干热身对齐新头，随后以 0.05× 低学习率解冻骨干，并对共享特征梯度执行 <strong>1 次反向传播特征级梯度归一化</strong>。</li>
+              <li>比传统逐任务多次反向提速 <strong>2.12×</strong>（精度等价）；6 万图高频/4 教师/5 教师下全稠密任务相对 3 套单任务保留率均超 <strong>103%</strong>；叠加第 4 路回放可将 Pets-37 保持率锁在 <strong>99.5%</strong>。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 264" class="svg-diagram" role="img" aria-label="Stage 2 解码 Neck 全共享冲突与分组解耦架构对比图">
+  <defs>
+    <marker id="n-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="n-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="n-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Left: Over-shared (Rejected) with explicit same-backbone baseline -->
+  <rect x="8" y="8" width="448" height="248" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="22" y="29" font-size="12.2" font-weight="700" fill="#b91c1c">已否决：三任务强行共用单一 128 维 Neck</text>
+  <text x="22" y="44" font-size="9.5" fill="#991b1b">单变量基线：6 千图 3 教师 ViT-S 3 独立头（20.45° / Δm +1.30%）</text>
+  <rect x="22" y="100" width="82" height="56" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="63" y="124" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">学生金字塔</text>
+  <text x="63" y="140" text-anchor="middle" font-size="9.5" fill="#64748b">4 层特征</text>
+  <line x1="104" y1="128" x2="134" y2="128" stroke="#dc2626" stroke-width="1.8" marker-end="url(#n-red)"/>
+  <rect x="138" y="86" width="124" height="84" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="200" y="111" text-anchor="middle" font-size="11.2" font-weight="700" fill="#b91c1c">单一共享 FPN</text>
+  <text x="200" y="128" text-anchor="middle" font-size="9.8" fill="#991b1b">128 维 1/4 分辨率</text>
+  <text x="200" y="148" text-anchor="middle" font-size="9.2" fill="#dc2626">平滑特征与 90° 突变冲突</text>
+  <path d="M 262 108 L 300 76" stroke="#64748b" stroke-width="1.5" marker-end="url(#n-blue)"/>
+  <line x1="262" y1="128" x2="300" y2="128" stroke="#64748b" stroke-width="1.5" marker-end="url(#n-blue)"/>
+  <path d="M 262 148 L 300 180" stroke="#dc2626" stroke-width="2" marker-end="url(#n-red)"/>
+
+  <rect x="304" y="58" width="136" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="372" y="79" text-anchor="middle" font-size="10.2" fill="#0f172a">语义分割：60.34% (无损)</text>
+  <rect x="304" y="111" width="136" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="372" y="132" text-anchor="middle" font-size="10.2" fill="#0f172a">米制深度：0.1327 (无损)</text>
+  <rect x="304" y="162" width="136" height="44" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="372" y="180" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b91c1c">3D 法线独损 +1.64°</text>
+  <text x="372" y="196" text-anchor="middle" font-size="9.3" fill="#991b1b">20.45° → 22.09°</text>
+  <text x="22" y="228" font-size="9.8" fill="#991b1b">结论：同骨干综合 Δm +1.30% → -1.24%（降 2.54 pp）；</text>
+  <text x="22" y="244" font-size="9.8" fill="#991b1b">ConvNeXt-Tiny 5 教师亦复现法线恶化至 22.16°（实图见 P8）。</text>
+
+  <!-- Right: Grouped Decoupling (Adopted) with exact same-backbone baseline & accurate ViT-S vs ConvNeXt spec -->
+  <rect x="474" y="8" width="498" height="248" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+  <text x="488" y="29" font-size="12.2" font-weight="700" fill="#1d4ed8">定案架构：按物理特性分组共享 + 3D 法线独立分支</text>
+  <text x="488" y="44" font-size="9.5" fill="#1e40af">单变量基线：6 万图 4 教师 ViT-S 3 独立头（18.57° / Δm +10.04%）</text>
+  <rect x="488" y="100" width="80" height="56" rx="7" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="528" y="124" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">学生金字塔</text>
+  <text x="528" y="140" text-anchor="middle" font-size="9.5" fill="#1d4ed8">4 层特征</text>
+
+  <!-- Upper branch: Seg+Depth shared -->
+  <path d="M 568 116 L 598 89 L 614 89" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#n-blue)"/>
+  <rect x="618" y="58" width="174" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="705" y="77" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1d4ed8">平滑渐变分组共享 Neck</text>
+  <text x="705" y="93" text-anchor="middle" font-size="9.5" fill="#475569">128 维 FPN（ConvNeXt 加边缘细化）</text>
+  <text x="705" y="109" text-anchor="middle" font-size="9.2" fill="#059669">语义与深度均偏好区域连续</text>
+  <line x1="792" y1="75" x2="824" y2="75" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#n-blue)"/>
+  <line x1="792" y1="103" x2="824" y2="103" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#n-blue)"/>
+  <rect x="828" y="60" width="128" height="27" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="892" y="77" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0f172a">语义分割轻头</text>
+  <rect x="828" y="91" width="128" height="27" rx="5" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="892" y="108" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0f172a">米制深度轻头</text>
+
+  <!-- Lower branch: Normal independent -->
+  <path d="M 568 140 L 598 170 L 614 170" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#n-green)"/>
+  <rect x="618" y="138" width="174" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="705" y="157" text-anchor="middle" font-size="10.8" font-weight="700" fill="#065f46">3D 法线物理独立通路</text>
+  <text x="705" y="173" text-anchor="middle" font-size="9.5" fill="#065f46">ViT-S 128 维 / ConvNeXt 96 维</text>
+  <text x="705" y="189" text-anchor="middle" font-size="9.2" fill="#047857">保留墙角/物体边缘 90° 跃变</text>
+  <line x1="792" y1="170" x2="824" y2="170" stroke="#059669" stroke-width="1.5" marker-end="url(#n-green)"/>
+  <rect x="828" y="150" width="128" height="40" rx="5" fill="#ffffff" stroke="#059669"/>
+  <text x="892" y="167" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065f46">3D 法线预测头</text>
+  <text x="892" y="182" text-anchor="middle" font-size="9.2" fill="#047857">+ 深度梯度几何一致</text>
+
+  <text x="488" y="228" font-size="9.8" fill="#1e40af">同骨干 ViT-S 单变量：参数 -4.9% / 算力 -9.4%（31.75G），法线反优至 18.44°（Δm +9.79%）；</text>
+  <text x="488" y="244" font-size="9.8" fill="#1e40af">ConvNeXt-Tiny 沿用分组共享 + 边缘细化 FPN（语义/深度共享 128 维，法线独立 96 维），主底座稳达 18.21°–18.27°。</text>
+</svg></div>
+
+        <div class="card" style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong>端到端推理引擎与 FP16 数值核验（A100 @ 288×384）：</strong>
+            采用 <code>torch.compile(reduce-overhead) + FP16</code> 后，单帧 3 独立头推理延迟从 14.25 ms 降至 <strong>1.95 ms（512 FPS，提速 7.30×）</strong>；654 张测试集实测 FP32 与 FP16 三项稠密指标差异均 <strong>&lt; 0.001%</strong>，可无损全量 FP16 部署。
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4 ==================== -->
+      <section class="slide-unit" id="slide-4">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">04 / 09</span> 核心实验单变量归因 · 数据、教师与骨干</div>
+            <h1 class="slide-title">数据扩容、3/4/5 教师热插拔与骨干容量反转规律</h1>
+          </div>
+          <span class="slide-dur">预计 2.0 分钟</span>
+        </div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 420" class="svg-diagram" role="img" aria-label="NYUv2三任务综合收益单变量归因瀑布图">
+  <rect x="4" y="4" width="972" height="412" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="18" y="24" font-size="12.2" font-weight="700" fill="#0f172a">NYUv2 三任务综合相对增幅 Δm（% ↑）单变量递进演进（统一 288×384 单尺度无 TTA，末轮权重）</text>
+  <text x="18" y="39" font-size="9.8" fill="#64748b">基线 0.00% = 3 套独立全微调 ViT-Small（69.00M / 79.24G）；末行 ConvNeXt-Tiny 另以同架构 3 套独立单任务复核，Δm 仍达 +9.14%（冻结 +3.74%）。</text>
+  <line x1="353.7" y1="42" x2="353.7" y2="386" stroke="#e2e8f0" stroke-width="1" /><text x="353.7" y="402" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">-20%</text><line x1="472.3" y1="42" x2="472.3" y2="386" stroke="#e2e8f0" stroke-width="1" /><text x="472.3" y="402" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">-10%</text><line x1="590.9" y1="42" x2="590.9" y2="386" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4,3"/><text x="590.9" y="402" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0f172a">0% (3套单任务)</text><line x1="650.1" y1="42" x2="650.1" y2="386" stroke="#e2e8f0" stroke-width="1" /><text x="650.1" y="402" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">+5%</text><line x1="709.4" y1="42" x2="709.4" y2="386" stroke="#e2e8f0" stroke-width="1" /><text x="709.4" y="402" text-anchor="middle" font-size="9.8" font-weight="400" fill="#64748b">+10%</text>
+  <text x="18" y="64" font-size="11.2" font-weight="600" fill="#0f172a">未蒸馏 ViT-Small 冻结基线</text><text x="18" y="77" font-size="9.3" fill="#64748b">ImageNet-1k 起点</text><rect x="360.8" y="57" width="230.0" height="18" rx="4" fill="#94a3b8"/><text x="355.8" y="70" text-anchor="end" font-size="10.8" font-weight="700" fill="#94a3b8">-19.40%</text><text x="802" y="70" font-size="10" fill="#475569" font-weight="400">最差保留 81.9%</text><text x="18" y="97" font-size="11.2" font-weight="600" fill="#0f172a">6 千图 · 3 教师无 PHI-S 直接 MSE</text><text x="18" y="110" font-size="9.3" fill="#64748b">深度垄断 99.3% 梯度 (冻结)</text><rect x="366.9" y="90" width="224.0" height="18" rx="4" fill="#dc2626"/><text x="361.9" y="103" text-anchor="end" font-size="10.8" font-weight="700" fill="#dc2626">-18.89%</text><text x="802" y="103" font-size="10" fill="#475569" font-weight="400">语义反跌 -3.50 pp</text><text x="18" y="130" font-size="11.2" font-weight="600" fill="#0f172a">6 千图 · 3 教师精确 PHI-S（冻结）</text><text x="18" y="143" font-size="9.3" fill="#64748b">+精确正交方差归一化</text><rect x="522.4" y="123" width="68.4" height="18" rx="4" fill="#b45309"/><text x="517.4" y="136" text-anchor="end" font-size="10.8" font-weight="700" fill="#b45309">-5.77%</text><text x="802" y="136" font-size="10" fill="#475569" font-weight="400">较直接 MSE +13.12 pp</text><text x="18" y="163" font-size="11.2" font-weight="600" fill="#0f172a">6 千图 · 3 教师平衡联合微调</text><text x="18" y="176" font-size="9.3" fill="#64748b">+5 轮头热身与梯度平衡</text><rect x="590.9" y="156" width="19.1" height="18" rx="4" fill="#2563eb"/><text x="614.9" y="169" font-size="10.8" font-weight="700" fill="#2563eb">+1.61%</text><text x="802" y="169" font-size="10" fill="#475569" font-weight="400">首次反超 3 套单任务</text><text x="18" y="196" font-size="11.2" font-weight="600" fill="#0f172a">6 万图 · 3 教师平衡联合微调</text><text x="18" y="209" font-size="9.3" fill="#64748b">+无标注样本扩容 10 倍</text><rect x="590.9" y="189" width="83.1" height="18" rx="4" fill="#1d4ed8"/><text x="679.0" y="202" font-size="10.8" font-weight="700" fill="#1d4ed8">+7.01%</text><text x="802" y="202" font-size="10" fill="#475569" font-weight="400">冻结即达 +2.63% 反超</text><text x="18" y="229" font-size="11.2" font-weight="600" fill="#0f172a">6 万图 · 3 教师高频 48² + 中层</text><text x="18" y="242" font-size="9.3" fill="#64748b">+深度高频与第 7 层对齐</text><rect x="590.9" y="222" width="93.0" height="18" rx="4" fill="#1d4ed8"/><text x="688.8" y="235" font-size="10.8" font-weight="700" fill="#1d4ed8">+7.84%</text><text x="802" y="235" font-size="10" fill="#475569" font-weight="400">全员保留 >103%</text><text x="18" y="262" font-size="11.2" font-weight="600" fill="#0f172a">6 万图 · 4 教师（+DSINE 法线专家）</text><text x="18" y="275" font-size="9.3" fill="#64748b">+第 4 教师 (ViT-S 最优)</text><rect x="590.9" y="255" width="119.0" height="18" rx="4" fill="#059669"/><text x="714.9" y="268" font-size="10.8" font-weight="700" fill="#059669">+10.04%</text><text x="802" y="268" font-size="10" fill="#475569" font-weight="400">法线 18.57° · 深度 0.1158</text><text x="18" y="295" font-size="11.2" font-weight="600" fill="#0f172a">6 万图 · 5 教师（+SAM2.1+DSINE）</text><text x="18" y="308" font-size="9.3" fill="#64748b">21.7M 骨干出现容量稀释</text><rect x="590.9" y="288" width="110.2" height="18" rx="4" fill="#b45309"/><text x="706.0" y="301" font-size="10.8" font-weight="700" fill="#b45309">+9.29%</text><text x="802" y="301" font-size="10" fill="#475569" font-weight="400">回落 -0.75 pp</text><text x="18" y="328" font-size="11.2" font-weight="600" fill="#0f172a">换代 ConvNeXt-Tiny · 3 教师</text><text x="18" y="341" font-size="9.3" fill="#64748b">对比行 6 同 3T (+7.84%)</text><rect x="590.9" y="321" width="105.1" height="18" rx="4" fill="#0284c7"/><text x="700.9" y="334" font-size="10.8" font-weight="700" fill="#0284c7">+8.86%</text><text x="802" y="334" font-size="10" fill="#475569" font-weight="400">零样本 C10 69.5%/Pets 53%</text><rect x="10" y="347" width="960" height="30" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/><text x="18" y="361" font-size="11.2" font-weight="700" fill="#0f172a">换代 ConvNeXt-Tiny · 5 教师</text><text x="18" y="374" font-size="9.3" fill="#64748b">+SAM2.1+DSINE 容量反转</text><rect x="590.9" y="354" width="126.3" height="18" rx="4" fill="#047857"/><text x="722.1" y="367" font-size="10.8" font-weight="700" fill="#047857">+10.65%</text><text x="802" y="367" font-size="10" fill="#065f46" font-weight="700">同架构基准亦达 +9.14%</text>
+</svg></div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="card blue">
+            <h3>1. 无标注数据扩容 10 倍收益显著</h3>
+            <p>保持 3 教师与模型完全不变，将 Stage 1 无标注池由 6 千图扩至 6 万室内偏重样本（70% 室内 + 30% 通用，严格零 NYUv2/COCO 验证泄漏）：综合 Δm 从 <strong>+1.61% → +7.01%</strong>（+5.40 pp），开放零样本 Pets-37 从 23.0% 跃至 <strong>55.4%</strong>。叠加 48×48 高频深度与 DINOv2 中层对齐后再升至 <strong>+7.84%</strong>。</p>
+          </div>
+          <div class="card amber">
+            <h3>2. 教师热插拔与 21.7M 骨干容量上限</h3>
+            <p>同一 6 万离线特征库支持任意按需开关教师：在 <strong>ViT-Small</strong>（骨干 21.7M / 三稠密总计 25.7M）上热插拔第 4 位法线专家 DSINE 达 <strong>+10.04%</strong>（最优，梯度比 1.65×）；单加 SAM2.1 将分割拉至 63.67%；但 5 位教师全开时出现明显容量稀释（Δm 回落至 <strong>+9.29%</strong>，SAM2 梯度偏弱 0.024）。</p>
+          </div>
+          <div class="card green">
+            <h3>3. ViT-Small vs ConvNeXt-Tiny 骨干对比</h3>
+            <p>切换至原生多尺度金字塔 <strong>ConvNeXt-Tiny</strong>（骨干 28.9M / 三稠密总计 30.5M）后局面反转：<strong>5 教师（+10.65%）显著反超同骨干 3 教师（+8.86%）</strong>，SAM2 梯度恢复 8 倍（0.192）。换用同架构 3 套独立 ConvNeXt-Tiny 单任务基准复核，仍稳获 <strong>冻结 +3.74% / 联合 +9.14%</strong>（全员 &gt;101%）。ViT-Small 胜在极致紧凑（轻 Neck 版 24.4M/31.8G），ConvNeXt-Tiny 胜在 5 教师容量与原生检测/人脸金字塔适配。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5 ==================== -->
+      <section class="slide-unit" id="slide-5">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">05 / 09</span> 专项回应检测诉求 · 四合一检测底座</div>
+            <h1 class="slide-title">单次前向四合一检测底座：分辨率甜点与跨数据集梯度平衡</h1>
+          </div>
+          <span class="slide-dur">预计 2.0 分钟</span>
+        </div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 258" class="svg-diagram" role="img" aria-label="原生高分辨率缩放拐点与COCO检测四合一保留率实测图">
+  <!-- Left Card: Native High-Res ADE20K-150 -->
+  <rect x="6" y="4" width="464" height="248" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="20" y="25" font-size="11.8" font-weight="700" fill="#0f172a">原生高分 ADE20K-150 语义分割 mIoU（% ↑）分辨率扫描</text>
+  <text x="20" y="40" font-size="9.5" fill="#64748b">注：纵轴截断为 20%–26%；原生 480×640 NYUv2 深度同步证实 480×640 退化。</text>
+  <rect x="210" y="56" width="80" height="156" rx="6" fill="#eff6ff"/>
+  <line x1="56" y1="212.0" x2="444" y2="212.0" stroke="#e2e8f0"/><text x="50" y="216.0" text-anchor="end" font-size="9.8" fill="#64748b">20%</text><line x1="56" y1="163.3" x2="444" y2="163.3" stroke="#e2e8f0"/><text x="50" y="167.3" text-anchor="end" font-size="9.8" fill="#64748b">22%</text><line x1="56" y1="114.7" x2="444" y2="114.7" stroke="#e2e8f0"/><text x="50" y="118.7" text-anchor="end" font-size="9.8" fill="#64748b">24%</text><line x1="56" y1="66.0" x2="444" y2="66.0" stroke="#e2e8f0"/><text x="50" y="70.0" text-anchor="end" font-size="9.8" fill="#64748b">26%</text>
+  <polyline points="110,123.2 250,92.8 390,116.1" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>
+  <polyline points="110,171.6 250,148.5 390,154.1" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5,3"/>
+  <circle cx="110" cy="123.2" r="4.3" fill="#1d4ed8"/><text x="110" y="114.2" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1d4ed8">23.65%</text><circle cx="250" cy="92.8" r="4.3" fill="#1d4ed8"/><text x="250" y="83.8" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1d4ed8">24.90%</text><circle cx="390" cy="116.1" r="4.3" fill="#1d4ed8"/><text x="390" y="107.1" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1d4ed8">23.94%</text>
+  <circle cx="110" cy="171.6" r="3.8" fill="#059669"/><text x="110" y="187.6" text-anchor="middle" font-size="9.8" font-weight="700" fill="#059669">21.66%</text><circle cx="250" cy="148.5" r="3.8" fill="#059669"/><text x="250" y="164.5" text-anchor="middle" font-size="9.8" font-weight="700" fill="#059669">22.61%</text><circle cx="390" cy="154.1" r="3.8" fill="#059669"/><text x="390" y="170.1" text-anchor="middle" font-size="9.8" font-weight="700" fill="#059669">22.38%</text>
+  <text x="110" y="230" text-anchor="middle" font-size="9.8" font-weight="400" fill="#475569">288×384 (48.4G)</text><text x="250" y="230" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1d4ed8">384×512 (86.0G)</text><text x="390" y="230" text-anchor="middle" font-size="9.8" font-weight="400" fill="#475569">480×640 (134.3G)</text>
+  <text x="20" y="246" font-size="9.3" fill="#475569">实线：全微调（384×512 峰值 24.90%，升至 480×640 回落 -0.96 pp）；虚线：冻结骨干。</text>
+
+  <!-- Right Card: COCO Det -->
+  <rect x="486" y="4" width="488" height="248" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="502" y="25" font-size="11.8" font-weight="700" fill="#0f172a">官方 COCO val2017 检测实测（@384×512，NMS 口径，AP ↑）</text>
+  <text x="502" y="40" font-size="9.5" fill="#64748b">深色柱 = 80 类总 AP（虚线 = 单任务上界 37.16）；浅色柱 = 行人 person AP。</text>
+  <line x1="532" y1="212.0" x2="958" y2="212.0" stroke="#e2e8f0"/><text x="526" y="216.0" text-anchor="end" font-size="9.8" fill="#64748b">0</text><line x1="532" y1="168.2" x2="958" y2="168.2" stroke="#e2e8f0"/><text x="526" y="172.2" text-anchor="end" font-size="9.8" fill="#64748b">15</text><line x1="532" y1="124.4" x2="958" y2="124.4" stroke="#e2e8f0"/><text x="526" y="128.4" text-anchor="end" font-size="9.8" fill="#64748b">30</text><line x1="532" y1="80.6" x2="958" y2="80.6" stroke="#e2e8f0"/><text x="526" y="84.6" text-anchor="end" font-size="9.8" fill="#64748b">45</text>
+  <line x1="532" y1="103.5" x2="958" y2="103.5" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <rect x="548" y="129.2" width="36" height="82.8" rx="4" fill="#94a3b8"/><text x="566" y="124.2" text-anchor="middle" font-size="10.2" font-weight="700" fill="#94a3b8">28.37</text><rect x="588" y="103.4" width="36" height="108.6" rx="4" fill="#94a3b8" opacity="0.45"/><text x="606" y="98.4" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">37.20</text><text x="586" y="230" text-anchor="middle" font-size="9.8" fill="#334155">ImageNet 冻结</text><rect x="652" y="124.3" width="36" height="87.7" rx="4" fill="#0284c7"/><text x="670" y="119.3" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0284c7">30.02</text><rect x="692" y="94.4" width="36" height="117.6" rx="4" fill="#0284c7" opacity="0.45"/><text x="710" y="89.4" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">40.26</text><text x="690" y="230" text-anchor="middle" font-size="9.8" fill="#334155">5 教师冻结</text><rect x="756" y="105.9" width="36" height="106.1" rx="4" fill="#1d4ed8"/><text x="774" y="100.9" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1d4ed8">36.35</text><rect x="796" y="77.4" width="36" height="134.6" rx="4" fill="#1d4ed8" opacity="0.45"/><text x="814" y="72.4" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">46.08</text><text x="794" y="230" text-anchor="middle" font-size="9.8" fill="#334155">四合一共享底座</text><rect x="860" y="103.5" width="36" height="108.5" rx="4" fill="#334155"/><text x="878" y="98.5" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">37.16</text><rect x="900" y="76.7" width="36" height="135.3" rx="4" fill="#334155" opacity="0.45"/><text x="918" y="71.7" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">46.33</text><text x="898" y="230" text-anchor="middle" font-size="9.8" fill="#334155">单任务检测上界</text>
+  <text x="502" y="246" font-size="9.3" fill="#059669" font-weight="600">四合一底座总 AP 保留 97.82%，行人 AP 保留 99.46%，且 NYUv2 分割升至 63.86% (+1.32 pp)。</text>
+</svg></div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="card">
+            <h3>两项关键工程发现（打破直觉假设）</h3>
+            <ul>
+              <li><strong>为何锁定 384×512 而非 480×640？</strong>在原生 480×640 NYUv2 深度与原生 512px ADE20K-150（150 类场景分割集）两个真实高分数据集上，384×512 → 480×640 使算力膨胀 <strong>1.56×</strong>（86.0G → 134.3G），却导致 ADE20K 整体 mIoU 回落 <strong>-0.96 pp</strong>、深度误差同步恶化（固定 7×7 卷积有效感受野占比缩小）。故实证锁定 <strong>384×512</strong> 为全局甜点。</li>
+              <li><strong>如何破解 COCO 检测与 NYUv2 稠密跨集梯度冲突？</strong>实测末轮 COCO 检测梯度范数自然攀升至稠密梯度的 4.8×，叠加步频后累积支配比达 <strong>~29×</strong>。我们采用<strong>量级匹配单次反向特征级梯度平衡</strong>（保持检测梯度原量级，将三项稠密平衡后锚定至 1.50× 检测梯度）+ 500 步骨干零学习率热身，实现检测与稠密双赢。</li>
+            </ul>
+          </div>
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ConvNeXt-Tiny + 1.31M FCOS 检测头 (@384×512)</th>
+                  <th class="num">COCO AP</th>
+                  <th class="num">行人 AP</th>
+                  <th class="num">NYU 分割</th>
+                  <th class="num">稠密 Δm</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ImageNet 预训练冻结检测基线</td>
+                  <td class="num">28.37</td>
+                  <td class="num">37.20</td>
+                  <td class="num">—</td>
+                  <td class="num">—</td>
+                </tr>
+                <tr>
+                  <td>5 教师预蒸馏冻结检测（0% 稠密遗忘）</td>
+                  <td class="num">30.02</td>
+                  <td class="num">40.26</td>
+                  <td class="num">59.00%</td>
+                  <td class="num">0.0% 遗忘</td>
+                </tr>
+                <tr class="hl-row">
+                  <td><strong>单次前向四合一共享底座（交付核心）</strong></td>
+                  <td class="num"><strong>36.35</strong> <small>(97.8%)</small></td>
+                  <td class="num"><strong>46.08</strong> <small>(99.5%)</small></td>
+                  <td class="num"><strong style="color:#059669;">63.86%</strong></td>
+                  <td class="num"><strong>-0.89%</strong></td>
+                </tr>
+                <tr>
+                  <td>单任务检测全微调上界（仅做检测）</td>
+                  <td class="num">37.16 <small>(100%)</small></td>
+                  <td class="num">46.33 <small>(100%)</small></td>
+                  <td class="num">无稠密</td>
+                  <td class="num">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="padding:7px 10px; font-size:11px; color:#475569; background:#f8fafc;">
+              注：COCO 115k 多类物体边界监督反哺室内语义分割，推动 NYUv2 mIoU 相对同分辨率纯稠密上界（62.54%）实现 <strong>+1.32 pp 跨任务正迁移</strong>；且无检测标注预蒸馏在冻结态即胜 ImageNet +1.65 AP / +3.06 行人 AP。
+            </div>
+          </div>
+        </div>
+
+        <div class="vis-block" style="margin-top:8px;">
+          <div class="vis-col-headers" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="vis-col-h">ImageNet 冻结基线<small>COCO AP 28.37</small></div>
+            <div class="vis-col-h">5 教师预蒸馏冻结<small>+预蒸馏表征 · AP 30.02</small></div>
+            <div class="vis-col-h hl">单次前向四合一底座<small>+量级匹配联合微调 · AP 36.35</small></div>
+            <div class="vis-col-h">单任务检测全微调上界<small>仅训检测参照 · AP 37.16</small></div>
+          </div>
+          <img class="vis-img" src="../figures/v3_p5_det_compare.jpg" alt="COCO 检测四列实景对照" data-caption="COCO val2017 同图实测（统一 384×512 与 0.45 阈值）：ImageNet 冻结基线（列 1）仅检出 1 把背景椅，漏检其余椅子、餐桌与餐叉且人框置信偏低（0.66/0.61）；仅改 5 教师预蒸馏冻结（列 2）行人置信即升至 0.77/0.69 并找回背景双椅；叠加量级匹配四合一联合微调后（列 3）检出餐桌、双人（0.87/0.81）、披萨（0.82）、手机（0.74）、餐刀与餐叉，完整度紧贴单任务全微调上界（列 4）。" />
+          <div class="vis-caption"><strong>同图实测对照（点击放大）：</strong>COCO val2017 同图实测（统一 384×512 与 0.45 阈值）：ImageNet 冻结基线（列 1）仅检出 1 把背景椅，漏检其余椅子、餐桌与餐叉且人框置信偏低（0.66/0.61）；仅改 5 教师预蒸馏冻结（列 2）行人置信即升至 0.77/0.69 并找回背景双椅；叠加量级匹配四合一联合微调后（列 3）检出餐桌、双人（0.87/0.81）、披萨（0.82）、手机（0.74）、餐刀与餐叉，完整度紧贴单任务全微调上界（列 4）。</div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6 ==================== -->
+      <section class="slide-unit" id="slide-6">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">06 / 09</span> 扩展架构边界终审 · 姿态与人脸 5 点</div>
+            <h1 class="slide-title">17 点人体姿态与人脸 5 点：为什么边界呈现不对称分化？</h1>
+          </div>
+          <span class="slide-dur">预计 2.0 分钟</span>
+        </div>
+
+        <div class="svg-wrap"><svg viewBox="0 0 980 254" class="svg-diagram" role="img" aria-label="17点姿态对比、人脸Hard AP对比与单任务解冻遗忘红线三联图">
+  <!-- Panel A -->
+  <rect x="6" y="4" width="322" height="246" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="18" y="24" font-size="11.2" font-weight="700" fill="#0f172a">A. COCO 17 点姿态 OKS-AP（关键点精度 ↑）</text>
+  <text x="18" y="38" font-size="8.8" fill="#64748b">四合一人框无翻转；YOLO26s 为免 NMS 端到端独立参照</text>
+  <line x1="36" y1="200.0" x2="316" y2="200.0" stroke="#f1f5f9"/><text x="32" y="203.0" text-anchor="end" font-size="9" fill="#94a3b8">0</text><line x1="36" y1="153.3" x2="316" y2="153.3" stroke="#f1f5f9"/><text x="32" y="156.3" text-anchor="end" font-size="9" fill="#94a3b8">25</text><line x1="36" y1="106.7" x2="316" y2="106.7" stroke="#f1f5f9"/><text x="32" y="109.7" text-anchor="end" font-size="9" fill="#94a3b8">50</text><line x1="36" y1="60.0" x2="316" y2="60.0" stroke="#f1f5f9"/><text x="32" y="63.0" text-anchor="end" font-size="9" fill="#94a3b8">75</text>
+  <rect x="42" y="130.0" width="38" height="70.0" rx="4" fill="#94a3b8"/><text x="61" y="125.0" text-anchor="middle" font-size="9.5" font-weight="700" fill="#94a3b8">37.49</text><text x="61" y="215" text-anchor="middle" font-size="8.8" fill="#334155">共享ROI</text><text x="61" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">冻结</text><rect x="98" y="121.4" width="38" height="78.6" rx="4" fill="#dc2626"/><text x="117" y="116.4" text-anchor="middle" font-size="9.5" font-weight="700" fill="#dc2626">42.13</text><text x="117" y="215" text-anchor="middle" font-size="8.8" fill="#334155">共享ROI</text><text x="117" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">解冻*</text><rect x="154" y="83.9" width="38" height="116.1" rx="4" fill="#64748b"/><text x="173" y="78.9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">62.21</text><text x="173" y="215" text-anchor="middle" font-size="8.8" fill="#334155">YOLO26s</text><text x="173" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">e2e参照</text><rect x="210" y="83.2" width="38" height="116.8" rx="4" fill="#0284c7"/><text x="229" y="78.2" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0284c7">62.55</text><text x="229" y="215" text-anchor="middle" font-size="8.8" fill="#334155">RTMPose-t</text><text x="229" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">微旁路</text><rect x="266" y="74.8" width="38" height="125.2" rx="4" fill="#1d4ed8"/><text x="285" y="69.8" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">67.06</text><text x="285" y="215" text-anchor="middle" font-size="8.8" fill="#334155">RTMPose-s</text><text x="285" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">微旁路</text>
+  <text x="18" y="242" font-size="8.6" fill="#dc2626">*解冻骨干换来 42.13 AP，却导致四合一底座严重遗忘（见 C）</text>
+
+  <!-- Panel B -->
+  <rect x="338" y="4" width="320" height="246" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="350" y="24" font-size="11.2" font-weight="700" fill="#0f172a">B. WIDER FACE Hard AP（↑，100% 域内）</text>
+  <text x="350" y="38" font-size="8.8" fill="#64748b">冻结共享 P2–P4 在 384×512 反超 640 独立微模型</text>
+  <line x1="368" y1="200.0" x2="646" y2="200.0" stroke="#f1f5f9"/><text x="364" y="203.0" text-anchor="end" font-size="9" fill="#94a3b8">0</text><line x1="368" y1="153.3" x2="646" y2="153.3" stroke="#f1f5f9"/><text x="364" y="156.3" text-anchor="end" font-size="9" fill="#94a3b8">30</text><line x1="368" y1="106.7" x2="646" y2="106.7" stroke="#f1f5f9"/><text x="364" y="109.7" text-anchor="end" font-size="9" fill="#94a3b8">60</text><line x1="368" y1="60.0" x2="646" y2="60.0" stroke="#f1f5f9"/><text x="364" y="63.0" text-anchor="end" font-size="9" fill="#94a3b8">90</text>
+  <rect x="378" y="109.6" width="44" height="90.4" rx="4" fill="#64748b"/><text x="400" y="104.6" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">58.10</text><text x="400" y="215" text-anchor="middle" font-size="9.2" fill="#334155">YuNet</text><text x="400" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">@640 MIT</text><rect x="446" y="95.0" width="44" height="105.0" rx="4" fill="#b45309"/><text x="468" y="90.0" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">67.48</text><text x="468" y="215" text-anchor="middle" font-size="9.2" fill="#334155">SCRFD</text><text x="468" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">@640参照</text><rect x="514" y="83.1" width="44" height="116.9" rx="4" fill="#059669"/><text x="536" y="78.1" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">75.18</text><text x="536" y="215" text-anchor="middle" font-size="9.2" fill="#334155">冻结P2-P4</text><text x="536" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">@384×512</text><rect x="582" y="76.6" width="44" height="123.4" rx="4" fill="#047857"/><text x="604" y="71.6" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">79.34</text><text x="604" y="215" text-anchor="middle" font-size="9.2" fill="#334155">冻结P2-P4</text><text x="604" y="227" text-anchor="middle" font-size="8.8" fill="#64748b">@480×640</text>
+  <text x="350" y="242" font-size="8.6" fill="#059669">原生 stride-4 网格（12,288 格）为 640 微检测器 1.92 倍</text>
+
+  <!-- Panel C -->
+  <rect x="668" y="4" width="306" height="246" rx="10" fill="#ffffff" stroke="#fecaca"/>
+  <text x="680" y="24" font-size="11.2" font-weight="700" fill="#b91c1c">C. 单任务解冻底座保持水平（% ↑）</text>
+  <text x="680" y="38" font-size="8.8" fill="#991b1b">深柱 = COCO 检测保留率；浅柱 = NYUv2 (100% + Δm)</text>
+  <line x1="704" y1="200.0" x2="962" y2="200.0" stroke="#f1f5f9"/><text x="700" y="203.0" text-anchor="end" font-size="9" fill="#94a3b8">0%</text><line x1="704" y1="136.4" x2="962" y2="136.4" stroke="#f1f5f9"/><text x="700" y="139.4" text-anchor="end" font-size="9" fill="#94a3b8">50%</text>
+  <line x1="704" y1="72.7" x2="962" y2="72.7" stroke="#059669" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="700" y="75.7" text-anchor="end" font-size="9" font-weight="700" fill="#059669">100%</text>
+  <rect x="716" y="72.7" width="28" height="127.3" rx="4" fill="#059669"/><text x="730" y="68.7" text-anchor="middle" font-size="9.3" font-weight="700" fill="#059669">100.0%</text><rect x="748" y="72.7" width="28" height="127.3" rx="4" fill="#059669" opacity="0.48"/><text x="762" y="68.7" text-anchor="middle" font-size="9.3" font-weight="700" fill="#334155">100.0%</text><text x="746" y="218" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">冻结底座</text><rect x="800" y="146.4" width="28" height="53.6" rx="4" fill="#dc2626"/><text x="814" y="142.4" text-anchor="middle" font-size="9.3" font-weight="700" fill="#dc2626">42.1%</text><rect x="832" y="115.9" width="28" height="84.1" rx="4" fill="#dc2626" opacity="0.48"/><text x="846" y="111.9" text-anchor="middle" font-size="9.3" font-weight="700" fill="#334155">66.1%</text><text x="830" y="218" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">姿态解冻*</text><rect x="884" y="158.0" width="28" height="42.0" rx="4" fill="#b91c1c"/><text x="898" y="154.0" text-anchor="middle" font-size="9.3" font-weight="700" fill="#b91c1c">33.0%</text><rect x="916" y="105.8" width="28" height="94.2" rx="4" fill="#b91c1c" opacity="0.48"/><text x="930" y="101.8" text-anchor="middle" font-size="9.3" font-weight="700" fill="#334155">74.0%</text><text x="914" y="218" text-anchor="middle" font-size="9.6" font-weight="600" fill="#334155">人脸解冻*</text>
+  <text x="680" y="242" font-size="8.8" fill="#b91c1c" font-weight="600">红线：单任务解冻必毁四合一底座，扩展须冻结骨干</text>
+</svg></div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="card blue">
+            <h3>1. 人体 17 点姿态 → 明确走独立微旁路</h3>
+            <ul>
+              <li><strong>实测结论</strong>：复用四合一人框级联 <strong>RTMPose-t / RTMPose-s</strong> 达 <strong>62.55 / 67.06 AP</strong>（水平翻转增强 63.97 / 68.04），仅比专用检测盒低 0.15–0.32 AP，领先免 NMS 端到端 <strong>YOLO26s-pose</strong>（62.21）且高于共享金字塔 ROIAlign（37.49 / 42.13）<strong>+20～30 AP</strong>。</li>
+              <li><strong>机理</strong>：ROIAlign 在 384×512 下采样特征图上丢失细粒度关节像素，而 RTMPose 对单人原图仿射裁剪至 256×192 且 N=4 仅需 2.75G（反低于 ROIAlign 头的 4.45G）。</li>
+              <li><strong>FP16 避坑</strong>：RTMPose 的门控注意力/归一化与 1D 坐标头（<code>GAU/RMSNorm/SimCC</code>）全图 FP16 会出现严重数值下溢（<strong>RTMPose-t -1.77 / RTMPose-s -60.02 AP</strong>），部署须锁定头部为 <strong>FP32 混合精度</strong>。</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>2. 人脸 5 点 → 冻结共享 P2–P4 实证逆转</h3>
+            <ul>
+              <li><strong>实测逆转</strong>：在 100% 域内官方 <strong>WIDER FACE</strong> 验证集上，<strong>冻结四合一骨干直挂原生 stride-4（P2–P4）人脸头</strong>在 384×512 下达 <strong>Easy 92.87 / Med 91.01 / Hard 75.18</strong>（480×640 更达 93.52 / 92.27 / 79.34），反超 640 输入的 SCRFD-500M（非商用科研参照，+7.70 Hard）与 YuNet（MIT 开源微检测器，+17.08 Hard），且对底座 <strong>0.00% 遗忘</strong>。</li>
+              <li><strong>机理</strong>：ConvNeXt-Tiny 在 384×512 下原生输出 96×128 步长 4 网格（12,288 格），空间密度是 640 微检测器步长 8 网格（6,400 格）的 <strong>1.92 倍</strong>，叠加 28.9M 高容量通用表征。</li>
+              <li><strong>权衡</strong>：当前验证版 P2 卷积头占 +15.39G（可压缩至 2–4G），严格卡算力时可改挂轻量 YuNet（+0.69G，室内 ≥32px 87.15）。</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>3. 不可逾越红线：严禁单任务解冻底座</h3>
+            <ul>
+              <li><strong>姿态解冻后果</strong>（极小骨干学习率 5×10⁻⁵）：COCO 检测 AP 由 36.35 掉至 <strong>15.29（-57.9%）</strong>，NYUv2 稠密三任务综合 <strong>Δm -33.94%</strong>（分割掉 18.83 pp）。</li>
+              <li><strong>人脸解冻后果</strong>（4.33×10⁻⁵）：COCO 检测 AP 掉至 <strong>11.98（-67.0%）</strong>，NYUv2 <strong>Δm -25.99%</strong>，且 WIDER Easy/Med/室内子集反而微降 -0.28～-0.53 AP。</li>
+              <li><strong>工程约束</strong>：无全量多任务回放时，在四合一底座上扩展任何新头都<strong>必须保持骨干 100% 冻结</strong>。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 7 ==================== -->
+      <section class="slide-unit" id="slide-7">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">07 / 09</span> 真实前向输出展示 · 典型场景与局限</div>
+            <h1 class="slide-title">最终模型真实单帧 6 能力推理输出与客观现存局限</h1>
+          </div>
+          <span class="slide-dur">预计 1.5 分钟</span>
+        </div>
+
+        <div class="vis-block">
+          <div class="vis-col-headers" style="grid-template-columns: repeat(6, 1fr);">
+            <div class="vis-col-h">① 原图 RGB<small>384×512 输入</small></div>
+            <div class="vis-col-h hl">② 80 类物体检测<small>四合一 FCOS 头</small></div>
+            <div class="vis-col-h hl">③ 13 类语义分割<small>同帧稠密分支</small></div>
+            <div class="vis-col-h hl">④ 米制深度估计<small>同帧稠密分支</small></div>
+            <div class="vis-col-h hl">⑤ 3D 表面法线<small>独立法线分支</small></div>
+            <div class="vis-col-h hl-green">⑥ 人脸 5 点 + 17 点姿态<small>冻结 P2-P4 + RTMPose-s</small></div>
+          </div>
+          <img class="vis-img" src="../figures/v3_p7_final_6task_showcase.jpg" alt="最终模型单帧六能力真实推理展示" data-caption="COCO val2017 两组典型室内多人场景（行 1 客厅双人游戏、行 2 起居室体感互动）：最终「5 合 1 + 1」系统在 384×512 下一次骨干前向同步输出 80 类物体框、13 类语义分割、米制深度、天花板/90° 墙角/地面 3D 表面法线及双方人脸 5 关键点，并复用底座人框级联 RTMPose-s 输出完整 17 点人体骨架。" />
+          <div class="vis-caption"><strong>典型室内多人场景实测（2 组真实帧，点击灯箱高清查看）：</strong>COCO val2017 两组典型室内多人场景（行 1 客厅双人游戏、行 2 起居室体感互动）：最终「5 合 1 + 1」系统在 384×512 下一次骨干前向同步输出 80 类物体框、13 类语义分割、米制深度、天花板/90° 墙角/地面 3D 表面法线及双方人脸 5 关键点，并复用底座人框级联 RTMPose-s 输出完整 17 点人体骨架。</div>
+        </div>
+
+        <div class="vis-block" style="margin-top:10px; border-color:#fcd34d;">
+          <div class="vis-col-headers" style="grid-template-columns: repeat(6, 1fr);">
+            <div class="vis-col-h hl-red">局限案例 · 原图<small>高密度遮挡场景</small></div>
+            <div class="vis-col-h">物体检测输出<small>远距小目标部分漏检</small></div>
+            <div class="vis-col-h">语义分割输出<small>域外强杂乱边界偏糊</small></div>
+            <div class="vis-col-h">米制深度输出<small>重叠人体层次平滑</small></div>
+            <div class="vis-col-h">3D 表面法线<small>局部朝向过渡变软</small></div>
+            <div class="vis-col-h">人脸 5 点 + 姿态<small>重遮挡关节置信下降</small></div>
+          </div>
+          <img class="vis-img" src="../figures/v3_p7_final_6task_limitation.jpg" alt="高密度遮挡场景客观现存局限案例" data-caption="COCO val2017 高密度多人就餐遮挡场景：前排食客、餐桌与椅子的检测、分割、深度与姿态均保持准确，但在中后排多人重度重叠与远距小目标区域，仍可见部分小物体漏检、人群语义边界粘连、重叠深度层次平滑以及重遮挡人脸/关节置信度下降，后续可通过高分人脸支路与轻量化 P2 卷积塔继续改善。" />
+          <div class="vis-caption"><strong>客观现存局限（点击放大）：</strong>COCO val2017 高密度多人就餐遮挡场景：前排食客、餐桌与椅子的检测、分割、深度与姿态均保持准确，但在中后排多人重度重叠与远距小目标区域，仍可见部分小物体漏检、人群语义边界粘连、重叠深度层次平滑以及重遮挡人脸/关节置信度下降，后续可通过高分人脸支路与轻量化 P2 卷积塔继续改善。</div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 8 ==================== -->
+      <section class="slide-unit" id="slide-8">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">08 / 09</span> 多维同图实景对照 · 单变量定性验证</div>
+            <h1 class="slide-title">跨数据量 / 骨干 / 适配模式 / Neck / 旁路同帧真实输出对比</h1>
+          </div>
+          <span class="slide-dur">预计 1.5 分钟</span>
+        </div>
+
+        <div class="vis-block">
+          <div class="vis-col-headers" style="grid-template-columns: repeat(7, 1fr);">
+            <div class="vis-col-h">① 原图 RGB<small>NYUv2 测试帧</small></div>
+            <div class="vis-col-h">② 真值标注<small>行1分割/行2深度/行3法线</small></div>
+            <div class="vis-col-h">③ ViT-S 6k 冻结<small>3 教师早期基线 @288×384</small></div>
+            <div class="vis-col-h">④ ViT-S 60k 轻Neck<small>+10×数据+DSINE+联合 @384×512</small></div>
+            <div class="vis-col-h">⑤ ConvNeXt 5 教师冻结<small>原生金字塔冻结 @384×512</small></div>
+            <div class="vis-col-h">⑥ ConvNeXt 5 教师联合<small>纯稠密上界 @384×512</small></div>
+            <div class="vis-col-h hl">⑦ 最终四合一底座<small>+COCO联合 · 分割63.86%</small></div>
+          </div>
+          <img class="vis-img" src="../figures/v3_p8_dense_compare.jpg" alt="NYUv2 稠密多维同图对比（行1语义分割、行2米制深度、行3表面法线）" data-caption="NYUv2 固定测试帧 #150（行 1 语义分割、行 2 米制深度、行 3 表面法线；本图采用与真值一致的柔和色板，同图 7 列严格统一色板；全 5 路均为正式归档权重实测推理）：由 6 千图冻结（列 3）演进至 6 万图 4 教师轻 Neck 联合（列 4）后深度层次与法线锐度大幅跃升；ConvNeXt-Tiny 5 教师纯冻结（列 5）已具备清晰几何切分，纯稠密联合（列 6）进一步细化窗帘与沙发轮廓；最终四合一底座（列 7）受 COCO 多类目标边界正迁移反哺，彻底消除了纯稠密版（列 6）右下地毯的红色误判块，语义分割升至 63.86% 新高且深度/法线近无损保持。" />
+          <div class="vis-caption"><strong>组图 1 · 稠密感知多维对比（行 1 语义分割 / 行 2 米制深度 / 行 3 表面法线，点击放大）：</strong>NYUv2 固定测试帧 #150（行 1 语义分割、行 2 米制深度、行 3 表面法线；本图采用与真值一致的柔和色板，同图 7 列严格统一色板；全 5 路均为正式归档权重实测推理）：由 6 千图冻结（列 3）演进至 6 万图 4 教师轻 Neck 联合（列 4）后深度层次与法线锐度大幅跃升；ConvNeXt-Tiny 5 教师纯冻结（列 5）已具备清晰几何切分，纯稠密联合（列 6）进一步细化窗帘与沙发轮廓；最终四合一底座（列 7）受 COCO 多类目标边界正迁移反哺，彻底消除了纯稠密版（列 6）右下地毯的红色误判块，语义分割升至 63.86% 新高且深度/法线近无损保持。</div>
+        </div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="vis-block" style="margin:0;">
+            <div class="vis-col-headers" style="grid-template-columns: repeat(4, 1fr);">
+              <div class="vis-col-h">原图<small>室内墙角/柜体</small></div>
+              <div class="vis-col-h">3D 法线真值<small>参考边界</small></div>
+              <div class="vis-col-h hl-red">单一共享 Neck<small>128 维全共享 (22.16°)</small></div>
+              <div class="vis-col-h hl-green">独立法线分支<small>定案结构 (18.21°)</small></div>
+            </div>
+            <img class="vis-img" src="../figures/v3_p8_neck_normal_compare.jpg" alt="单一共享 Neck 与独立法线分支 3D 表面法线实景对比" data-caption="NYUv2 固定测试帧 #0 与 #320 3D 表面法线实测对比（仅改变解码 Neck 结构）：将分割、深度与法线强行塞入单一 128 维共享 Neck（列 3，ConvNeXt-Tiny 5 教师 30 轮验证）后，法线均角误差恶化至 22.16°（<11.25° 仅 33.58%），天花板吊顶、右柜折角与不锈钢冰箱门缝的 90° 朝向跃变明显变糊；改用独立法线分支（列 4）后所有硬边清晰恢复，并稳定补全了 Kinect 传感器在反光冰箱表面的黑色缺失区。" />
+            <div class="vis-caption"><strong>组图 2 · Neck 解耦实证（点击放大）：</strong>NYUv2 固定测试帧 #0 与 #320 3D 表面法线实测对比（仅改变解码 Neck 结构）：将分割、深度与法线强行塞入单一 128 维共享 Neck（列 3，ConvNeXt-Tiny 5 教师 30 轮验证）后，法线均角误差恶化至 22.16°（<11.25° 仅 33.58%），天花板吊顶、右柜折角与不锈钢冰箱门缝的 90° 朝向跃变明显变糊；改用独立法线分支（列 4）后所有硬边清晰恢复，并稳定补全了 Kinect 传感器在反光冰箱表面的黑色缺失区。</div>
+          </div>
+
+          <div class="vis-block" style="margin:0;">
+            <div class="vis-col-headers" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="vis-col-h hl-red">姿态：共享 ROIAlign<small>人脸：YuNet @640</small></div>
+              <div class="vis-col-h">姿态：YOLO26s-pose<small>人脸：SCRFD @640</small></div>
+              <div class="vis-col-h hl">姿态：四合一人框+RTMPose-s<small>人脸：冻结 P2-P4 @384×512</small></div>
+            </div>
+            <img class="vis-img" src="../figures/v3_p8_pose_face_compare.jpg" alt="17点人体姿态三路对照与人脸5点三路对照" data-caption="COCO val2017 多人滑雪场景 17 点姿态三路同图实测：共享金字塔 ROIAlign（列 1）受下采样分辨率限制，5 名滑雪者中有 4 人严重缺失下肢或手臂骨架；YOLO26s-pose（列 2）恢复整体骨架；复用四合一人框级联 RTMPose-s（列 3）完整贴合全部 5 人的头部、双臂与雪靴关键点（0.00% 底座遗忘）。 | 官方 WIDER FACE 验证集多人舞台场景三路同图实测（15 张标注人脸，含 4 名二层看台小脸）：YuNet @640（列 1）仅检出 10/15（漏检 3/4 看台小脸）；SCRFD @640（列 2）检出 13/15（仍漏后排遮挡目标）；冻结 P2–P4 人脸头 @384×512（列 3）找回全部 4/4 看台小脸与后排遮挡人脸并回归 5 点（图中央偏右舞者腰部存在 1 处服饰小误检，0.00% 底座遗忘）。" />
+            <div class="vis-caption"><strong>组图 3 · 上行 17 点姿态 / 下行人脸 5 点三路实测（点击放大）：</strong>上行姿态：共享 ROIAlign（列 1）5 人中 4 人肢体残缺 → 四合一人框 + RTMPose-s（列 3）完整贴合全部 5 人；下行人脸（15 张真值）：YuNet 10/15（漏 3/4 看台小脸）→ SCRFD 13/15 → 冻结 P2–P4 @384×512 找回全部 4/4 看台小脸与后排遮挡人脸（含 1 处服饰小误检，0.00% 底座遗忘）。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 9 ==================== -->
+      <section class="slide-unit" id="slide-9">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">09 / 09</span> 落地选型 · 商用合规 · 交付权重</div>
+            <h1 class="slide-title">生产部署帕累托双档位、合规必改清单与核心资产交接</h1>
+          </div>
+          <span class="slide-dur">预计 1.0 分钟</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>落地档位</th>
+                <th>系统组成（统一主输入 384×512）</th>
+                <th class="num">总参数</th>
+                <th class="num">总算力 (N=4)</th>
+                <th>关键能力与适用场景</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl-row">
+                <td><span class="tag tag-blue">档位 A · 推荐</span><br/><strong>高精度 5 合 1 + 1</strong></td>
+                <td>四合一共享底座 + <strong>冻结 P2–P4 人脸 5 点头</strong> + <code>RTMPose-s</code>（或 <code>-t</code>）</td>
+                <td class="num">38.07M (-s)<br/>35.93M (-t)</td>
+                <td class="num">106.68G (-s)<br/>104.10G (-t)*</td>
+                <td>6 项全最优，WIDER Hard <strong>75.18</strong> / Indoor ≥32px <strong>92.99</strong>；人脸头代码全自研（交付权重训于学术集，商用需合规数据重训），*换深度可分离卷积预计压至 ~91–94G。</td>
+              </tr>
+              <tr class="hl-green">
+                <td><span class="tag tag-green">档位 B · 低算力</span><br/><strong>紧凑 4 合 1 + 2</strong></td>
+                <td>四合一共享底座 + 独立 <strong>YuNet (MIT 代码 @640)</strong> + <code>RTMPose-t</code></td>
+                <td class="num"><strong>35.14M</strong></td>
+                <td class="num"><strong>89.40G</strong></td>
+                <td>严格卡死 <strong>&lt; 90 GFLOPs</strong> 或室内近中距人脸（≥32px 87.15），NVIDIA L4 端到端全管线延迟预计约 <strong>29–30 ms（&gt; 33 FPS）</strong>（全 FP16 实测 29.12 ms）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="card red">
+            <h3>上线前全链路合规与工程必改清单（严格区分代码许可与研究权重）</h3>
+            <ul>
+              <li><strong>架构代码 vs 研究权重隔离（必改）</strong>：自研四合一底座与冻结 P2–P4 人脸头<strong>架构代码无商用限制</strong>；但当前交付的验证权重训于非商用科研集（<code>WIDER FACE / CelebA / NYUv2 / ADE20K</code>）且上游含 <code>Depth-Anything-V2-L</code>（CC BY-NC 非商用许可）与 <code>DSINE</code>（MIT 代码，权重含 ScanNet/NYUv2），正式商用前须替换为 Apache-2.0 教师（如 <code>SigLIP / DINOv2 / SAM2.1 / DA-V2-Small</code>）与商用合规数据重训。</li>
+              <li><strong>姿态权重与混合精度（必改）</strong>：<code>RTMPose</code> 代码 Apache-2.0，商用前须核验或以 COCO-only 重训以规避公开权重多数据集风险；TensorRT / ONNX Runtime 导出须锁定 <strong>GAU/SimCC 头部为 FP32</strong>。</li>
+              <li><strong>禁止携带非商用参照与公开权重核验</strong>：<code>SCRFD-500M</code>（非商用研究参照）<strong>严禁进入生产镜像</strong>；<code>YuNet</code> 代码为 MIT（其公开权重亦训于 WIDER FACE，按需合规重训）；主干 <code>ConvNeXt-Tiny</code> 为 Meta MIT 权重（ImageNet 预训练）。</li>
+            </ul>
+          </div>
+
+          <div class="card blue">
+            <h3>核心保留交付资产（4 组主力权重，云端路径见附录 A3）</h3>
+            <ul>
+              <li><strong>① 四合一共享底座主力权重</strong>：ConvNeXt-Tiny 5 教师联合微调版（31.76M / 85.96G），单次前向直出 80 类检测 + 13 类分割 + 米制深度 + 3D 法线。</li>
+              <li><strong>② 冻结共享人脸 5 点头权重</strong>：直挂于 ① 的原生 P2–P4 金字塔（+0.84M），严格 0.0% 底座遗忘，WIDER 92.87 / 91.01 / 75.18。</li>
+              <li><strong>③ Stage 1 通用预蒸馏底座（双档）</strong>：5 教师 ConvNeXt-Tiny 通用底座（供未来新任务扩展）与 4 教师 ViT-Small 紧凑最优底座（轻 Neck 版 24.4M / 31.8G）。</li>
+              <li><strong>④ 离线 6 万样本 5 教师特征库与精确 PHI-S 统计量</strong>：60 分片完整留存云端（283.9 GB），后续换新端侧主干可直接复用、免重复跑 1,357M 教师。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== APPENDIX (Hidden in Presentation Mode) ==================== -->
+      <section class="appendix-section" id="appendix">
+        <div class="slide-head">
+          <div>
+            <div class="slide-kicker"><span class="slide-num">附录</span> 过程验证结论、完整数据明细、资产路径与复现命令（投屏模式自动隐藏）</div>
+            <h2 class="slide-title">工程交接与审计速查区</h2>
+          </div>
+        </div>
+
+        <h3 style="margin:4px 0 8px; font-size:14.5px;">A1. 过程性与先导验证实验结论浓缩</h3>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <h3>已排除路线与验证性结论</h3>
+            <ul>
+              <li><strong>前期 YOLO26 硬共享否证</strong>：0–22 层硬共享三头（框/掩码/姿态/深度）综合 Δm -6.02%，任务权重与新头热身均呈“伤害守恒”；三官方权重卷积核余弦仅 0.004–0.010，无法跨任务复用头。</li>
+              <li><strong>数据零泄漏审计</strong>：离线特征库 <code>cache_v2</code> 全部 60 片（60,000 样本 = 30,000 图 × 2 裁剪）末片 COCO 索引最大仅 24,155 / 117,266，确认 <strong>COCO val 零泄漏（0 样本）</strong>且严格排除含 NYUv2 测试图的 SUN RGB-D。</li>
+              <li><strong>无偏空间 CKA 诊断（1,500 图）</strong>：5 教师预蒸馏将 ConvNeXt-Tiny 与 FCOS-R50 的 s32 CKA 从 ImageNet 起点 0.346 拉升至 <strong>0.754</strong>（与 YOLO26s 达 0.766）。</li>
+              <li><strong>CelebA-5pt 口径透明说明</strong>：自研共享人脸头训练池包含 WIDER train (12,880) + CelebA train (4,000)，与 CelebA test (2,000) 零图像重叠但属域内对齐分布（NME_io 3.61%），而 YuNet/SCRFD 在 CelebA 上为零样本跨域（8.91% / 6.16%）；架构判决主证据严格锚定在 <strong>100% 域内公平的官方 WIDER FACE val（3,226 图）</strong>。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>同卡 L4 端到端系统延迟与全周期算力账本</h3>
+            <ul>
+              <li><strong>NVIDIA L4 全管线延迟（@384×512，V0 全 FP16 实测）</strong>：四合一底座单跑 24.63 ms（40.6 FPS）；N=4 人下 4 合 1 + RTMPose-t + YuNet 为 <strong>29.12 ms（34.3 FPS）</strong>，+ RTMPose-s + SCRFD 为 <strong>28.91 ms（34.6 FPS）</strong>（GPU <code>grid_sample</code> 批量裁剪 0.67 ms，RTMPose-t/s 批量耗时 N=1..8 仅 1.63–1.86 ms，其中 N=4 为 1.65 / 1.83 ms；开启 GAU FP32 混合精度为工程估算约增 &lt;1 ms，即 ~29–30 ms）。</li>
+              <li><strong>统一算力与分辨率口径规范</strong>：仓库全部 GFLOPs 严格按 <code>2×MACs</code> 统一核算，绝不与外部论文 <code>1×MACs</code> 混列；<code>tanganke/nyuv2 @ 384×512</code> 为上采样同分对照口径，独立于原生 <code>480×640</code> 分辨率缩放。</li>
+              <li><strong>v2 全周期训练与评测算力账本</strong>：先导审计 6.18 CU + 四合一检测底座 75.86 CU + 姿态与人脸终审 40.23 CU = <strong>122.27 CU</strong>（另结项实景对比补图与 ConvNeXt 共享 Neck 验证消耗 3.89 CU，归档于 <code>v2_runs/v3_vis_neck_supplement.json</code>）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin:12px 0 8px; font-size:14.5px;">A2. 全阶段核心实测指标汇总明细表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>阶段 / 实验配置</th>
+                <th>模型与分辨率</th>
+                <th class="num">参数 / GFLOPs</th>
+                <th>关键实测指标（严格单一对应口径）</th>
+                <th>归档报告</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ViT-Small 6k 精确 PHI-S 联合</td>
+                <td>ViT-S @ 288×384</td>
+                <td class="num">25.68M / 35.03G</td>
+                <td>Seg 60.40% / AbsRel 0.1337 / Norm 20.26°（Δm +1.61% vs 3×ViT-S）</td>
+                <td><code>experiments/v1_Day4_*.md</code></td>
+              </tr>
+              <tr>
+                <td>ViT-Small 60k 4T (+DSINE)</td>
+                <td>ViT-S @ 288×384</td>
+                <td class="num">25.68M / 35.03G</td>
+                <td>Seg 62.97% / AbsRel 0.1158 / Norm 18.57°（Δm +10.04%；冻结 +6.21%）</td>
+                <td><code>experiments/v1_Phase2_*.md</code></td>
+              </tr>
+              <tr>
+                <td>ViT-Small 轻量化解耦 Neck</td>
+                <td>ViT-S @ 288×384</td>
+                <td class="num">24.42M / 31.75G</td>
+                <td>Seg 62.34% / AbsRel 0.1163 / Norm 18.44°（Δm +9.79%，A100 651.8 FPS）</td>
+                <td><code>experiments/v1_Phase2_*.md</code></td>
+              </tr>
+              <tr>
+                <td>ConvNeXt-Tiny 60k 5T 纯稠密</td>
+                <td>ConvNeXt-T @ 288×384</td>
+                <td class="num">30.45M / 44.42G</td>
+                <td>Seg 62.61% / AbsRel 0.1150 / Norm 18.21°（Δm +10.65% / 同架构 +9.14%）</td>
+                <td><code>v1_Phase2_*.md</code> &amp; <code>V1_*.md</code></td>
+              </tr>
+              <tr class="hl-row">
+                <td><strong>单次前向四合一共享底座</strong></td>
+                <td><strong>ConvNeXt-T @ 384×512</strong></td>
+                <td class="num"><strong>31.76M / 85.96G</strong></td>
+                <td><strong>COCO AP 36.35 (person 46.08) · NYU Seg 63.86% / AbsRel 0.1194 / Norm 18.27° (Δm -0.89%)</strong></td>
+                <td><code>experiments/V1_四合一检测底座.md</code></td>
+              </tr>
+              <tr class="hl-green">
+                <td><strong>冻结共享 P2–P4 人脸 5 点头</strong></td>
+                <td><strong>挂于四合一 @ 384×512</strong></td>
+                <td class="num"><strong>+0.84M / +15.39G</strong></td>
+                <td><strong>WIDER 92.87 / 91.01 / 75.18 (Indoor ≥32px 92.99) · CelebA NME 3.61% · 0% 遗忘</strong></td>
+                <td><code>experiments/V2_姿态与人脸架构终审.md</code></td>
+              </tr>
+              <tr>
+                <td>独立微旁路：YuNet (MIT 代码)</td>
+                <td>独立 @ 640×640</td>
+                <td class="num">+0.053M / +0.688G</td>
+                <td>WIDER 87.32 / 83.04 / 58.10 (Indoor ≥32px 87.15) · L4 1.34 ms · 0% 遗忘</td>
+                <td><code>experiments/V2_姿态与人脸架构终审.md</code></td>
+              </tr>
+              <tr class="hl-row">
+                <td><strong>级联微旁路：RTMPose-s / -t</strong></td>
+                <td><strong>256×192 / 人 (FP32头)</strong></td>
+                <td class="num"><strong>+5.47M / +1.33G×N (-s)<br/>+3.33M / +0.69G×N (-t)</strong></td>
+                <td><strong>COCO Pose 67.06 / 62.55 AP (flip_tta 68.04 / 63.97) · 0% 遗忘</strong></td>
+                <td><code>experiments/V2_姿态与人脸架构终审.md</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:14px 0 8px; font-size:14.5px;">A3. 权重目录布局与标准复现命令</h3>
+        <div class="code-box">
+          <button class="copy-btn" type="button" data-copy-target="cmd-paths">复制命令</button>
+          <pre id="cmd-paths" style="margin:0;"># 本地权重根目录（按 PATHS.md 放入数据盘目录）
+export ASSET_ROOT="/data/mtd_assets"
+
+# 1. 核心交付权重（配置 A / B 共用）
+$ASSET_ROOT/v2_step1/D3_joint_shared/last.pt                  # 四合一共享底座 (Det+Seg+Depth+Normal)
+$ASSET_ROOT/v2_step2/face/F_shared_frozen_384/last.pt         # 冻结 P2-P4 人脸 5 点头 (前 4 项零退化)
+
+# 2. Stage 1 预蒸馏骨干（供新任务微调或迁移）
+$ASSET_ROOT/phase2_ckpts/v1_4a_hybrid_5t/student_last.pt      # ConvNeXt-Tiny 5 教师预蒸馏骨干
+$ASSET_ROOT/phase2_ckpts/v1_2c_4t_dsine/student_last.pt       # ViT-Small 4 教师轻量骨干</pre>
+        </div>
+
+        <div class="code-box">
+          <button class="copy-btn" type="button" data-copy-target="cmd-run">复制命令</button>
+          <pre id="cmd-run" style="margin:0;"># [Linux GPU 环境] 安装依赖并按 PATHS.md 设置 PYTHONPATH 与缓存环境变量
+pip install -r requirements.txt
+export PYTHONPATH="$PWD/v1_code:$PWD:${PYTHONPATH:-}"
+export ASSET_ROOT="/data/mtd_assets" CACHE_DIR="/data/mtd_cache" RUN_ROOT="/data/mtd_runs" COCO_ROOT="/data/coco2017"
+
+# 0. 使用自有脱敏图像目录本地抽取 5 教师特征并自动拟合精确 phis_stats_5t.pt
+python3 v1_code/extract_phase1_cache.py \
+  --image-dir /data/my_unlabeled_images --crops-per-image 2 --num-shards 0 \
+  --cache-dir "$CACHE_DIR" --tmp-dir "$CACHE_DIR/tmp"
+
+# 1. Stage 1 预蒸馏（5 教师 -> ConvNeXt-Tiny；--end-shard 0 自动发现全部分片）
+python3 v1_code/run_phase2_stage1.py \
+  --session-group s5_hybrid --arms v1_4a_hybrid_5t --epochs 15 --batch-size 32 --grad-accum 2 \
+  --cache-mode rolling_window --window-passes 5 --end-shard 0 --skip-stage2 \
+  --drive-dir "$CACHE_DIR" --win-cache-dir "$CACHE_DIR/win" \
+  --drive-ckpt-dir "$ASSET_ROOT/phase2_ckpts" --out-dir "$RUN_ROOT/stage1"
+
+# 2. 四合一共享底座联合训练（COCO 80 类检测 + NYUv2 稠密三任务）
+python3 v2_code/step1_train_det.py --arms D3_joint_shared --epochs 12 \
+  --drive-root "$ASSET_ROOT" --coco-root "$COCO_ROOT" --out-dir "$RUN_ROOT/step1_det"
+
+# 3. 17 点人体姿态评测（RTMPose 级联 + YOLO26-pose 参照；仅拉取 val2017）
+python3 v2_code/step2_pose_eval_and_train.py --mode eval_baselines \
+  --drive-root "$ASSET_ROOT" --coco-root "$COCO_ROOT" \
+  --work-dir "$RUN_ROOT/step2_pose_work" --out-dir "$RUN_ROOT/step2_pose"
+
+# 4. 冻结 P2-P4 人脸 5 点头训练与官方 WIDER FACE / CelebA 评测
+python3 v2_code/step2_face_eval_and_train.py --mode train_shared --arms F_shared_frozen_384 \
+  --drive-root "$ASSET_ROOT" --coco-root "$COCO_ROOT" \
+  --work-dir "$RUN_ROOT/step2_face_work" --out-dir "$RUN_ROOT/step2_face"</pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Presentation Floating Bar -->
+  <div class="pres-bar" role="navigation" aria-label="投屏翻页条">
+    <button id="btn-pres-prev" type="button">← 上一页</button>
+    <span id="pres-counter">第 1 / 9 页</span>
+    <button id="btn-pres-next" type="button">下一页 →</button>
+    <button id="btn-pres-exit" type="button">退出 (Esc)</button>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <button id="lightbox-close" class="lightbox-close" type="button">关闭 (Esc)</button>
+    <img id="lightbox-img" src="" alt="放大预览图" />
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+
+  <script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide-unit'));
+  const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+  const toggleBtn = document.getElementById('btn-present-toggle');
+  const presPrev = document.getElementById('btn-pres-prev');
+  const presNext = document.getElementById('btn-pres-next');
+  const presExit = document.getElementById('btn-pres-exit');
+  const presCounter = document.getElementById('pres-counter');
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-cap');
+  const lbClose = document.getElementById('lightbox-close');
+
+  let curIdx = 0;
+  let isPresent = false;
+
+  function showSlide(idx) {
+    curIdx = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active-slide', i === curIdx));
+    if (presCounter) {
+      const titleEl = slides[curIdx] ? slides[curIdx].querySelector('.slide-title') : null;
+      const t = titleEl ? titleEl.textContent : '';
+      presCounter.textContent = `第 ${curIdx + 1} / ${slides.length} 页 · ${t}`;
+    }
+    const layoutEl = document.querySelector('.layout');
+    if (layoutEl) layoutEl.scrollTop = 0;
+  }
+
+  function setPresentMode(on) {
+    isPresent = on;
+    document.body.classList.toggle('present-mode', on);
+    if (toggleBtn) {
+      toggleBtn.innerHTML = on
+        ? '退出投屏 <span class="kbd">Esc</span>'
+        : '投屏模式 <span class="kbd">P</span>';
+    }
+    if (on) {
+      showSlide(curIdx);
+    } else {
+      slides.forEach((s) => s.classList.remove('active-slide'));
+      if (slides[curIdx]) slides[curIdx].scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+  }
+
+  if (toggleBtn) toggleBtn.addEventListener('click', () => setPresentMode(!isPresent));
+  if (presPrev) presPrev.addEventListener('click', () => showSlide(curIdx - 1));
+  if (presNext) presNext.addEventListener('click', () => showSlide(curIdx + 1));
+  if (presExit) presExit.addEventListener('click', () => setPresentMode(false));
+
+  // Lightbox for all .vis-img images
+  function openLightbox(src, cap) {
+    if (!lightbox || !lbImg || !lbCap) return;
+    lbImg.src = src;
+    lbCap.textContent = cap || '';
+    lightbox.classList.add('open');
+  }
+  function closeLightbox() {
+    if (lightbox) lightbox.classList.remove('open');
+  }
+  document.querySelectorAll('.vis-img').forEach((img) => {
+    img.addEventListener('click', () => {
+      openLightbox(img.getAttribute('src'), img.getAttribute('data-caption') || img.getAttribute('alt') || '');
+    });
+  });
+  if (lbClose) lbClose.addEventListener('click', closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (lightbox && lightbox.classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      setPresentMode(!isPresent);
+    } else if (e.key === 'Escape' && isPresent) {
+      e.preventDefault();
+      setPresentMode(false);
+    } else if (isPresent && (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ')) {
+      e.preventDefault();
+      showSlide(curIdx + 1);
+    } else if (isPresent && (e.key === 'ArrowLeft' || e.key === 'PageUp')) {
+      e.preventDefault();
+      showSlide(curIdx - 1);
+    }
+  });
+
+  // Scrollspy in Reading Mode (covers main slides + appendix)
+  const sections = Array.from(document.querySelectorAll('.slide-unit, #appendix'));
+  const tocMap = new Map(tocLinks.map((a) => [a.getAttribute('href').slice(1), a]));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (isPresent) return;
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            const id = en.target.id;
+            const sIdx = slides.findIndex((s) => s.id === id);
+            if (sIdx >= 0) curIdx = sIdx;
+            tocLinks.forEach((l) => l.classList.remove('active'));
+            const link = tocMap.get(id);
+            if (link) link.classList.add('active');
+          }
+        });
+      },
+      { rootMargin: '-18% 0px -65% 0px', threshold: 0.01 }
+    );
+    sections.forEach((sec) => io.observe(sec));
+  }
+
+  // Copy buttons for appendix commands
+  document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-copy-target');
+      const el = targetId ? document.getElementById(targetId) : null;
+      if (!el) return;
+      const text = el.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = '已复制';
+          setTimeout(() => { btn.textContent = '复制命令'; }, 1500);
+        });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

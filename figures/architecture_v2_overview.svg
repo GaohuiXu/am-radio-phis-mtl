@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 702" width="1200" height="702" role="img" aria-label="AM-RADIO + Exact PHI-S Two-Stage Architecture Overview">
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#b45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp white canvas for both GitHub Light & Dark themes -->
+  <rect x="0" y="0" width="1200" height="702" rx="14" fill="#ffffff"/>
+  <rect x="1" y="1" width="1198" height="700" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Title Header -->
+  <text x="28" y="38" class="font" font-size="21" font-weight="700" fill="#0f172a">AM-RADIO + Exact PHI-S: Two-Stage Multi-Teacher Distillation for 6-Task Vision</text>
+  <text x="28" y="60" class="font" font-size="12.5" fill="#475569">5 Frozen Vision Foundation Models (1,357.4M) → ConvNeXt-Tiny Shared 4-in-1 Base (31.76M / 85.96G @ 384×512) + Frozen Face &amp; Cascaded Pose</text>
+  <rect x="944" y="16" width="228" height="44" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="1058" y="35" text-anchor="middle" class="font" font-size="12" font-weight="700" fill="#1d4ed8">All FLOPs reported as 2×MACs</text>
+  <text x="1058" y="51" text-anchor="middle" class="font" font-size="10.8" fill="#3b82f6">0.00% Forgetting on Frozen Extensions</text>
+
+  <!-- ==================== STAGE 1 ==================== -->
+  <rect x="24" y="76" width="1152" height="230" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="38" y="88" width="424" height="26" rx="6" fill="#1d4ed8"/>
+  <text x="50" y="105" class="font" font-size="12.2" font-weight="700" fill="#ffffff">STAGE 1 · Unlabeled Multi-Teacher Representation Distillation</text>
+  <text x="476" y="105" class="font" font-size="11.2" fill="#475569">60,000 unlabeled indoor-weighted crops (70% indoor / 30% general) · Offline WebDataset cache · Zero labels</text>
+
+  <!-- Stage 1 Card 1: 5 Frozen Teachers -->
+  <rect x="38" y="124" width="318" height="168" rx="9" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.3"/>
+  <text x="52" y="145" class="font" font-size="13" font-weight="700" fill="#1e3a8a">5 Frozen Teachers (1,357.4M total)</text>
+  <line x1="52" y1="153" x2="342" y2="153" stroke="#e2e8f0"/>
+  <text x="52" y="172" class="font" font-size="11.5" font-weight="600" fill="#0f172a">• SigLIP-SO400M</text>
+  <text x="342" y="172" text-anchor="end" class="font" font-size="10.8" fill="#475569">428M · Summary + 27×27</text>
+  <text x="52" y="196" class="font" font-size="11.5" font-weight="600" fill="#0f172a">• DINOv2-Large</text>
+  <text x="342" y="196" text-anchor="end" class="font" font-size="10.8" fill="#475569">304M · CLS + Last + Mid</text>
+  <text x="52" y="220" class="font" font-size="11.5" font-weight="600" fill="#0f172a">• Depth-Anything-V2-L</text>
+  <text x="342" y="220" text-anchor="end" class="font" font-size="10.8" fill="#475569">335M · 48×48 Geometry</text>
+  <text x="52" y="244" class="font" font-size="11.5" font-weight="600" fill="#0f172a">• SAM2.1-Hiera-Large</text>
+  <text x="342" y="244" text-anchor="end" class="font" font-size="10.8" fill="#475569">217M · 48×48 Boundaries</text>
+  <text x="52" y="268" class="font" font-size="11.5" font-weight="600" fill="#0f172a">• DSINE</text>
+  <text x="342" y="268" text-anchor="end" class="font" font-size="10.8" fill="#475569">73M · 48×48 3D Normals</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="358" y1="208" x2="404" y2="208" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+
+  <!-- Stage 1 Card 2: Exact PHI-S -->
+  <rect x="410" y="124" width="384" height="168" rx="9" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="424" y="145" class="font" font-size="13" font-weight="700" fill="#1d4ed8">Exact PHI-S Orthogonal Standardization</text>
+  <rect x="424" y="155" width="356" height="40" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="434" y="172" class="font" font-size="11" font-weight="700" fill="#b91c1c">Problem: 5T raw feature variance spans 49,877×</text>
+  <text x="434" y="187" class="font" font-size="10.5" fill="#991b1b">Direct MSE (3T): Depth takes 99.3% grad (981× ratio)</text>
+  <rect x="424" y="203" width="356" height="44" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="434" y="220" class="mono" font-size="11.2" font-weight="700" fill="#0f172a">T̃ = (1 / φ) · (X − μ) · U · Hᵀ</text>
+  <text x="434" y="237" class="font" font-size="10.5" fill="#1e40af">PCA + Sylvester/Paley Hadamard (H₁₁₅₂) · Unit var = 1.0</text>
+  <text x="424" y="266" class="font" font-size="10.8" fill="#0f172a">• Cosine error <tspan font-weight="700" fill="#0f766e">≤ 1.25×10⁻⁶</tspan> · Exact lossless inverse</text>
+  <text x="424" y="283" class="font" font-size="10.6" fill="#0f172a">• Grad ratio: <tspan font-weight="700" fill="#0f766e">3T 981× → 1.63–2.07×</tspan> (<tspan font-weight="700" fill="#0f766e">5T ConvNeXt: 4.01×</tspan>)</text>
+
+  <!-- Arrow 2 <-> 3 -->
+  <line x1="796" y1="208" x2="842" y2="208" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)" marker-start="url(#arr-teal)"/>
+
+  <!-- Stage 1 Card 3: Student + Adaptors -->
+  <rect x="848" y="124" width="314" height="168" rx="9" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5"/>
+  <rect x="848" y="124" width="314" height="30" rx="9" fill="#0f766e"/>
+  <rect x="848" y="142" width="314" height="12" fill="#0f766e"/>
+  <text x="862" y="144" class="font" font-size="12.8" font-weight="700" fill="#ffffff">ConvNeXt-Tiny Student (28.86M)</text>
+  <text x="862" y="176" class="font" font-size="11.3" font-weight="600" fill="#0f172a">Native Multi-Scale Pyramid</text>
+  <text x="862" y="193" class="font" font-size="10.8" fill="#475569">Strides s4 / s8 / s16 / s32 (P2–P5)</text>
+  <line x1="862" y1="205" x2="1148" y2="205" stroke="#e2e8f0"/>
+  <text x="862" y="224" class="font" font-size="11.3" font-weight="600" fill="#0f172a">Per-Teacher 2-Layer MLP Adaptors</text>
+  <text x="862" y="241" class="font" font-size="10.8" fill="#475569">LayerNorm → Linear → GELU → Linear</text>
+  <rect x="862" y="253" width="286" height="28" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="1005" y="271" text-anchor="middle" class="font" font-size="10.8" font-weight="700" fill="#047857">Spatial adaptors dropped → 0 inference cost</text>
+
+  <!-- Transition Banner -->
+  <line x1="600" y1="306" x2="600" y2="352" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="330" y="314" width="540" height="24" rx="12" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="600" y="330" text-anchor="middle" class="font" font-size="11.3" font-weight="700" fill="#0f766e">Transfer Pre-Distilled ConvNeXt-Tiny Weights → Stage 2 Unified Perception (384×512)</text>
+
+  <!-- ==================== STAGE 2 ==================== -->
+  <rect x="24" y="356" width="1152" height="286" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="38" y="368" width="468" height="26" rx="6" fill="#0f766e"/>
+  <text x="50" y="385" class="font" font-size="12.2" font-weight="700" fill="#ffffff">STAGE 2 · Shared 4-in-1 Base + Frozen Extensions (6 Capabilities)</text>
+  <text x="520" y="385" class="font" font-size="11.2" fill="#475569">Jointly fine-tuned on COCO + NYUv2 via scale-matched 1-bwd GradNorm, then frozen for extensions</text>
+
+  <!-- Stage 2 Left: Shared Backbone -->
+  <rect x="38" y="406" width="240" height="222" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="158" y="430" text-anchor="middle" class="font" font-size="13.5" font-weight="700" fill="#0f172a">Shared 4-in-1 Base</text>
+  <text x="158" y="448" text-anchor="middle" class="font" font-size="11.5" font-weight="600" fill="#0f766e">ConvNeXt-Tiny @ 384×512</text>
+  <line x1="54" y1="459" x2="262" y2="459" stroke="#e2e8f0"/>
+  <text x="54" y="480" class="font" font-size="11" fill="#334155">• Backbone: <tspan font-weight="700">28.86M / 34.91G</tspan></text>
+  <text x="54" y="500" class="font" font-size="11" fill="#334155">• 4-in-1 Total: <tspan font-weight="700">31.76M / 85.96G</tspan></text>
+  <text x="54" y="520" class="font" font-size="11" fill="#334155">• Pyramid: <tspan class="mono" font-size="10.5">P2(s4)..P5(s32)</tspan></text>
+  <rect x="52" y="534" width="212" height="38" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="158" y="550" text-anchor="middle" class="font" font-size="10.4" font-weight="700" fill="#1d4ed8">Single Forward Pass Outputs</text>
+  <text x="158" y="565" text-anchor="middle" class="font" font-size="10.0" fill="#1e40af">4-in-1 (+ Frozen Face in Profile A)</text>
+  <rect x="52" y="580" width="212" height="36" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="158" y="595" text-anchor="middle" class="font" font-size="10.2" font-weight="700" fill="#b91c1c">Guardrail: Keep Frozen</text>
+  <text x="158" y="609" text-anchor="middle" class="font" font-size="9.8" fill="#991b1b">Unfreezing single task drops AP -58~67%</text>
+
+  <!-- Branch Arrows from Backbone -->
+  <path d="M 278 434 L 318 434" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <path d="M 278 486 L 318 486" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <path d="M 278 538 L 318 538" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <path d="M 278 584 L 300 584 L 300 600 L 318 600" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-green)"/>
+
+  <!-- Middle Column: Decoders / Extensions -->
+  <!-- Row 1: Detection -->
+  <rect x="324" y="406" width="388" height="46" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.3"/>
+  <text x="338" y="426" class="font" font-size="12" font-weight="700" fill="#1d4ed8">P3–P5 Anchor-Free FCOS Head</text>
+  <text x="700" y="426" text-anchor="end" class="font" font-size="10.8" fill="#475569">+1.31M / +7.00G</text>
+  <text x="338" y="443" class="font" font-size="10.5" fill="#475569">Jointly trained with scale-matched 1-bwd GradNorm (COCO 115k)</text>
+
+  <!-- Row 2: Seg + Depth Shared Neck -->
+  <rect x="324" y="460" width="388" height="46" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.3"/>
+  <text x="338" y="480" class="font" font-size="12" font-weight="700" fill="#0f766e">Shared 128-ch Edge-Refined FPN Neck</text>
+  <text x="700" y="480" text-anchor="end" class="font" font-size="10.8" fill="#475569">Seg + Depth Heads</text>
+  <text x="338" y="497" class="font" font-size="10.5" fill="#475569">Smooth spatial fields share features cleanly (+1.32 pp Seg positive transfer)</text>
+
+  <!-- Row 3: Decoupled Normal Neck -->
+  <rect x="324" y="514" width="388" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+  <text x="338" y="534" class="font" font-size="12" font-weight="700" fill="#b45309">Decoupled 96-ch Normal FPN Branch</text>
+  <text x="700" y="534" text-anchor="end" class="font" font-size="10.8" fill="#92400e">Physically Isolated</text>
+  <text x="338" y="551" class="font" font-size="10.2" fill="#78350f">Preserves 90° edges (merging into 128-ch Neck: +3.95° @ 288×384)</text>
+
+  <!-- Row 4: Frozen Face + Top-Down Pose -->
+  <rect x="324" y="568" width="388" height="60" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" stroke-dasharray="6,3"/>
+  <text x="338" y="587" class="font" font-size="11.6" font-weight="700" fill="#15803d">Frozen P2–P4 Face Head (Profile A) · +0.84M / +15.39G</text>
+  <text x="338" y="604" class="font" font-size="10.4" fill="#166534">Stride-4 (96×128, 1.92× denser than @640 s8) · Profile B: YuNet</text>
+  <text x="338" y="620" class="font" font-size="10.4" fill="#166534">Cascaded RTMPose-s/t (256×192, FP32 GAU head) on 4-in-1 boxes</text>
+
+  <!-- Arrows Middle -> Right Outputs -->
+  <line x1="712" y1="429" x2="752" y2="429" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="712" y1="483" x2="752" y2="483" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <line x1="712" y1="537" x2="752" y2="537" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="712" y1="598" x2="752" y2="598" stroke="#15803d" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- Right Column: Verified Metrics -->
+  <rect x="758" y="406" width="404" height="46" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="772" y="425" class="font" font-size="11.8" font-weight="700" fill="#1e3a8a">1. 80-Class Object Detection (COCO val2017)</text>
+  <text x="772" y="443" class="font" font-size="11.2" fill="#0f172a"><tspan font-weight="700" fill="#1d4ed8">AP 36.35</tspan> (97.8% of ST) · <tspan font-weight="700" fill="#1d4ed8">person AP 46.08</tspan> (99.5%)</text>
+
+  <rect x="758" y="460" width="404" height="46" rx="8" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="772" y="479" class="font" font-size="11.8" font-weight="700" fill="#115e59">2. Semantic Seg &amp; 3. Metric Depth (NYUv2 @ 384×512)</text>
+  <text x="772" y="497" class="font" font-size="11.2" fill="#0f172a"><tspan font-weight="700" fill="#0f766e">mIoU 63.86%</tspan> (+1.32 pp) · <tspan font-weight="700" fill="#0f766e">AbsRel 0.1194</tspan> (δ1 0.8733)</text>
+
+  <rect x="758" y="514" width="404" height="46" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="772" y="533" class="font" font-size="11.8" font-weight="700" fill="#92400e">4. 3D Surface Normals (NYUv2 @ 384×512)</text>
+  <text x="772" y="551" class="font" font-size="11.2" fill="#0f172a"><tspan font-weight="700" fill="#b45309">Mean 18.27°</tspan> · &lt;11.25° 47.35% · Dense Δm −0.89%</text>
+
+  <rect x="758" y="568" width="404" height="60" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="772" y="587" class="font" font-size="11.8" font-weight="700" fill="#14532d">5. Face 5-pt &amp; 6. 17-pt Pose (0.00% Base Forgetting)</text>
+  <text x="772" y="604" class="font" font-size="11" fill="#0f172a">WIDER val: <tspan font-weight="700" fill="#15803d">92.87 / 91.01 / 75.18</tspan> (+7.7 Hard vs SCRFD)</text>
+  <text x="772" y="620" class="font" font-size="11" fill="#0f172a">COCO Pose: <tspan font-weight="700" fill="#15803d">67.06 AP</tspan> (RTMPose-s) / <tspan font-weight="700" fill="#15803d">62.55 AP</tspan> (-t)</text>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="24" y="652" width="1152" height="34" rx="8" fill="#0f172a"/>
+  <text x="42" y="673" class="font" font-size="11.8" font-weight="700" fill="#38bdf8">Deployment Profiles (N=4 persons, 384×512):</text>
+  <text x="330" y="673" class="font" font-size="11.5" fill="#f8fafc"><tspan font-weight="700" fill="#86efac">Profile A (5+1 Accuracy-First)</tspan> 38.07M / 106.68G (-s) · 35.93M / 104.10G (-t)</text>
+  <text x="802" y="673" class="font" font-size="11.5" fill="#f8fafc"><tspan font-weight="700" fill="#fde047">Profile B (4+2 Compact)</tspan> 35.14M / 89.40G · L4 ~29–30 ms</text>
+</svg>

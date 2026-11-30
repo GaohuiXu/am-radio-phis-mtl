@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head>
+<body data-size="1000x440">
+<svg width="1000" height="440" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, sans-serif">
+<rect width="1000" height="440" fill="#ffffff"/>
+<text x="40" y="44" font-size="20" font-weight="500" fill="#0b0b0b">M1 · 三头学生相对同尺寸单任务学生的保留率</text>
+<text x="40" y="72" font-size="14" fill="#52514e">3 个 seed 均值（标准差 ≤ 0.2 个点，小于圆点）；判据：每项 ≥ 95%；COCO val2017 / NYUv2 test</text>
+<g stroke="#e1e0d9" stroke-width="1">
+<line x1="260" y1="105" x2="260" y2="375"/><line x1="410" y1="105" x2="410" y2="375"/><line x1="560" y1="105" x2="560" y2="375"/><line x1="860" y1="105" x2="860" y2="375"/>
+</g>
+<g font-size="13" fill="#898781" text-anchor="middle">
+<text x="260" y="398">80%</text><text x="410" y="398">85%</text><text x="560" y="398">90%</text><text x="710" y="398">95%</text><text x="860" y="398">100%</text>
+</g>
+<line x1="710" y1="100" x2="710" y2="378" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="710" y="94" font-size="13" fill="#52514e" text-anchor="middle">判据 95%</text>
+<text x="900" y="112" font-size="12" fill="#898781">判定</text>
+<g font-size="15" fill="#0b0b0b" text-anchor="end">
+<text x="240" y="135">检测 box AP</text><text x="240" y="190">分割 mask AP</text><text x="240" y="245">姿态 pose AP</text><text x="240" y="300">深度 δ1</text><text x="240" y="355">深度 AbsRel（取倒数）</text>
+</g>
+<g stroke="#eb6834" stroke-width="3" stroke-opacity="0.45">
+<line x1="443" y1="130" x2="710" y2="130"/><line x1="518" y1="185" x2="710" y2="185"/><line x1="710" y1="240" x2="797" y2="240"/><line x1="710" y1="295" x2="719" y2="295"/><line x1="458" y1="350" x2="710" y2="350"/>
+</g>
+<g fill="#eb6834" stroke="#ffffff" stroke-width="2">
+<circle cx="443" cy="130" r="7"/><circle cx="518" cy="185" r="7"/><circle cx="797" cy="240" r="7"/><circle cx="719" cy="295" r="7"/><circle cx="458" cy="350" r="7"/>
+</g>
+<g font-size="14" font-weight="500" fill="#0b0b0b">
+<text x="428" y="135" text-anchor="end">86.1%</text><text x="503" y="190" text-anchor="end">88.6%</text><text x="812" y="245">97.9%</text><text x="734" y="300">95.3%</text><text x="443" y="355" text-anchor="end">86.6%</text>
+</g>
+<g font-size="14">
+<text x="900" y="135" fill="#0b0b0b" font-weight="500">未达标</text><text x="900" y="190" fill="#0b0b0b" font-weight="500">未达标</text><text x="900" y="245" fill="#52514e">达标</text><text x="900" y="300" fill="#52514e">达标</text><text x="900" y="355" fill="#0b0b0b" font-weight="500">未达标</text>
+</g>
+<text x="40" y="425" font-size="12" fill="#898781">三头学生：seg + pose + depth 三个头共享 yolo26s 0–22 层；单任务学生：同初始化、同训练池、同教师标签、同训练预算。连线长度 = 与判据的差距。</text>
+</svg>
+</body></html>

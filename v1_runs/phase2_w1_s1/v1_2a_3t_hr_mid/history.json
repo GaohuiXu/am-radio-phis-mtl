@@ -1,0 +1,219 @@
+[
+  {
+    "pass": "win0_1/7",
+    "global_step": 468,
+    "train_loss": 0.5004,
+    "pass_sec": 532.2
+  },
+  {
+    "pass": "win0_2/7",
+    "global_step": 936,
+    "train_loss": 0.3677,
+    "pass_sec": 397.3
+  },
+  {
+    "pass": "win0_3/7",
+    "global_step": 1404,
+    "train_loss": 0.3367,
+    "pass_sec": 412.5
+  },
+  {
+    "pass": "win0_4/7",
+    "global_step": 1872,
+    "train_loss": 0.3198,
+    "pass_sec": 407.3
+  },
+  {
+    "pass": "win0_5/7",
+    "global_step": 2340,
+    "train_loss": 0.3071,
+    "pass_sec": 431.2
+  },
+  {
+    "pass": "win0_6/7",
+    "global_step": 2808,
+    "train_loss": 0.2977,
+    "pass_sec": 428.7
+  },
+  {
+    "pass": "win0_7/7",
+    "global_step": 3276,
+    "train_loss": 0.2906,
+    "pass_sec": 431.1
+  },
+  {
+    "pass": "win1_1/7",
+    "global_step": 3744,
+    "train_loss": 0.3283,
+    "pass_sec": 430.0
+  },
+  {
+    "pass": "win1_2/7",
+    "global_step": 4212,
+    "train_loss": 0.3075,
+    "pass_sec": 427.7
+  },
+  {
+    "pass": "win1_3/7",
+    "global_step": 4680,
+    "train_loss": 0.2962,
+    "pass_sec": 429.0
+  },
+  {
+    "pass": "win1_4/7",
+    "global_step": 5148,
+    "train_loss": 0.2872,
+    "pass_sec": 431.5
+  },
+  {
+    "pass": "win1_5/7",
+    "global_step": 5616,
+    "train_loss": 0.2808,
+    "pass_sec": 436.3
+  },
+  {
+    "pass": "win1_6/7",
+    "global_step": 6084,
+    "train_loss": 0.2752,
+    "pass_sec": 438.8
+  },
+  {
+    "pass": "win1_7/7",
+    "global_step": 6552,
+    "train_loss": 0.2704,
+    "pass_sec": 427.4
+  },
+  {
+    "pass": "win0*_1/8",
+    "global_step": 7020,
+    "train_loss": 0.2874,
+    "pass_sec": 415.8,
+    "zero_shot_mid": {
+      "zs_cifar10_top1": 65.6,
+      "zs_pets37_top1": 45.8
+    }
+  },
+  {
+    "pass": "win0*_2/8",
+    "global_step": 7488,
+    "train_loss": 0.2749,
+    "pass_sec": 407.5
+  },
+  {
+    "pass": "win0*_3/8",
+    "global_step": 7956,
+    "train_loss": 0.2679,
+    "pass_sec": 410.1
+  },
+  {
+    "pass": "win0*_4/8",
+    "global_step": 8424,
+    "train_loss": 0.2627,
+    "pass_sec": 410.0
+  },
+  {
+    "pass": "win0*_5/8",
+    "global_step": 8892,
+    "train_loss": 0.2594,
+    "pass_sec": 415.0
+  },
+  {
+    "pass": "win0*_6/8",
+    "global_step": 9360,
+    "train_loss": 0.2564,
+    "pass_sec": 420.0
+  },
+  {
+    "pass": "win0*_7/8",
+    "global_step": 9828,
+    "train_loss": 0.2538,
+    "pass_sec": 429.4
+  },
+  {
+    "pass": "win0*_8/8",
+    "global_step": 10296,
+    "train_loss": 0.251,
+    "pass_sec": 434.2
+  },
+  {
+    "pass": "win1*_1/8",
+    "global_step": 10764,
+    "train_loss": 0.2712,
+    "pass_sec": 421.4
+  },
+  {
+    "pass": "win1*_2/8",
+    "global_step": 11232,
+    "train_loss": 0.2642,
+    "pass_sec": 419.4
+  },
+  {
+    "pass": "win1*_3/8",
+    "global_step": 11700,
+    "train_loss": 0.2604,
+    "pass_sec": 418.9
+  },
+  {
+    "pass": "win1*_4/8",
+    "global_step": 12168,
+    "train_loss": 0.258,
+    "pass_sec": 422.9
+  },
+  {
+    "pass": "win1*_5/8",
+    "global_step": 12636,
+    "train_loss": 0.2569,
+    "pass_sec": 430.5
+  },
+  {
+    "pass": "win1*_6/8",
+    "global_step": 13104,
+    "train_loss": 0.2556,
+    "pass_sec": 433.3
+  },
+  {
+    "pass": "win1*_7/8",
+    "global_step": 13572,
+    "train_loss": 0.2549,
+    "pass_sec": 438.0
+  },
+  {
+    "pass": "win1*_8/8",
+    "global_step": 14040,
+    "train_loss": 0.2547,
+    "pass_sec": 431.3,
+    "val": {
+      "siglip_sum_cos": 0.8261,
+      "siglip_sum_r2": 0.6796,
+      "siglip_sum_loss": 0.2106,
+      "siglip_pat_cos": 0.4653,
+      "siglip_pat_r2": 0.2188,
+      "siglip_pat_loss": 0.4769,
+      "dino_cls_cos": 0.7113,
+      "dino_cls_r2": 0.5136,
+      "dino_cls_loss": 0.2717,
+      "dino_pat_cos": 0.643,
+      "dino_pat_r2": 0.4139,
+      "dino_pat_loss": 0.3322,
+      "dino_mid_cos": 0.7028,
+      "dino_mid_r2": 0.4908,
+      "dino_mid_loss": 0.2801,
+      "dav2_pat_cos": 0.9323,
+      "dav2_pat_r2": 0.9283,
+      "dav2_pat_loss": 0.0598
+    },
+    "grads": {
+      "grad_norm_dav2": 0.0638,
+      "grad_norm_dinov2": 0.0631,
+      "grad_norm_siglip": 0.0951,
+      "grad_max_min_ratio": 1.5844,
+      "grad_cos_dav2_dinov2": -0.0032,
+      "grad_cos_dav2_siglip": 0.0115,
+      "grad_cos_dinov2_siglip": 0.0102
+    },
+    "zero_shot": {
+      "zs_cifar10_top1": 67.5,
+      "zs_pets37_top1": 54.9
+    }
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "gpu": "NVIDIA L4",
+  "vram_gb": 23.66,
+  "seed": 42,
+  "only_tags": [
+    "full_ft_480x640"
+  ],
+  "h2_native_ade20k_150_seg": {
+    "dataset": "ADEChallengeData2016 (150-class semantic seg)",
+    "n_train": 4000,
+    "n_val": 2000,
+    "val_sample200_median_native_min_side_px": 512.0,
+    "epochs": 12,
+    "eval_protocol": "single-scale, logits upsampled to each val image's NATIVE original resolution; includes small-region (<2% image area) mIoU",
+    "runs": {
+      "full_ft_480x640": {
+        "input_hw": [
+          480,
+          640
+        ],
+        "mode": "full_ft",
+        "miou_150": 23.94,
+        "pix_acc": 76.35,
+        "small_region_lt2pct_class_recall": 16.4,
+        "elapsed_sec": 2173.4
+      }
+    },
+    "total_elapsed_sec": 2194.3
+  }
+}

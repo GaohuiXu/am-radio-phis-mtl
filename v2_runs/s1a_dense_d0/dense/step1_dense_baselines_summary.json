@@ -1,0 +1,287 @@
+{
+  "gpu": "NVIDIA L4",
+  "vram_gb": 42.41,
+  "arch": "convnext_tiny.fb_in22k_ft_in1k_384",
+  "ckpt_5t": "/content/drive/MyDrive/multi_teacher_distill/phase2_ckpts/v1_4a_hybrid_5t/student_last.pt",
+  "seed": 42,
+  "E0_init_frozen_convnext_288x384": {
+    "seg_miou": 54.66777682304382,
+    "seg_pix_acc": 76.74728035926819,
+    "depth_absrel": 0.16390097907969348,
+    "depth_rmse": 0.5504465678917523,
+    "depth_delta1": 0.7625771386190019,
+    "norm_mean_deg": 22.159201102120996,
+    "norm_11_25": 37.667076101866485,
+    "norm_22_5": 63.80181772687371,
+    "elapsed_sec": 310.6
+  },
+  "E0_st_convnext_288x384": {
+    "seg_miou": 61.9754433631897,
+    "seg_pix_acc": 81.14848136901855,
+    "depth_absrel": 0.13799765252078164,
+    "depth_rmse": 0.4577747302454546,
+    "depth_delta1": 0.8335493121079713,
+    "norm_mean_deg": 20.17082717616629,
+    "norm_11_25": 41.48517916497853,
+    "norm_22_5": 68.40648242182638,
+    "per_task_sec": {
+      "seg": 218.6,
+      "depth": 190.5,
+      "normal": 184.7
+    },
+    "elapsed_sec": 595.5
+  },
+  "same_arch_convnext_delta_m_288x384": {
+    "v1_4a_hybrid_3t_E3_frozen": {
+      "vs_E0_st_convnext": {
+        "ret_seg_miou": 94.31,
+        "ret_depth_absrel": 106.64,
+        "ret_norm_mean_deg": 100.5,
+        "delta_m_pct": 0.35,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 94.31
+      },
+      "vs_E0_init_frozen_convnext": {
+        "ret_seg_miou": 106.92,
+        "ret_depth_absrel": 126.66,
+        "ret_norm_mean_deg": 110.41,
+        "delta_m_pct": 12.47,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 106.92
+      }
+    },
+    "v1_4a_hybrid_3t_E4_joint_bal": {
+      "vs_E0_st_convnext": {
+        "ret_seg_miou": 99.6,
+        "ret_depth_absrel": 120.63,
+        "ret_norm_mean_deg": 105.77,
+        "delta_m_pct": 7.39,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 99.6
+      },
+      "vs_E0_init_frozen_convnext": {
+        "ret_seg_miou": 112.92,
+        "ret_depth_absrel": 143.27,
+        "ret_norm_mean_deg": 116.2,
+        "delta_m_pct": 19.02,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 112.92
+      }
+    },
+    "v1_4a_hybrid_5t_E3_frozen": {
+      "vs_E0_st_convnext": {
+        "ret_seg_miou": 95.88,
+        "ret_depth_absrel": 109.87,
+        "ret_norm_mean_deg": 106.78,
+        "delta_m_pct": 3.74,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 95.88
+      },
+      "vs_E0_init_frozen_convnext": {
+        "ret_seg_miou": 108.69,
+        "ret_depth_absrel": 130.49,
+        "ret_norm_mean_deg": 117.31,
+        "delta_m_pct": 15.6,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 108.69
+      }
+    },
+    "v1_4a_hybrid_5t_E4_joint_bal": {
+      "vs_E0_st_convnext": {
+        "ret_seg_miou": 101.02,
+        "ret_depth_absrel": 120.0,
+        "ret_norm_mean_deg": 110.77,
+        "delta_m_pct": 9.14,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 101.02
+      },
+      "vs_E0_init_frozen_convnext": {
+        "ret_seg_miou": 114.53,
+        "ret_depth_absrel": 142.52,
+        "ret_norm_mean_deg": 121.69,
+        "delta_m_pct": 20.73,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 114.53
+      }
+    }
+  },
+  "nyuv2_384x512_upsampled_5t": {
+    "upsampled_from_native_288x384": true,
+    "E3_frozen": {
+      "seg_miou": 59.00487303733826,
+      "seg_pix_acc": 79.34122681617737,
+      "depth_absrel": 0.1291926260297087,
+      "depth_rmse": 0.44767102472689174,
+      "depth_delta1": 0.8418116249736478,
+      "norm_mean_deg": 18.651645510710896,
+      "norm_11_25": 45.914431617580576,
+      "norm_22_5": 71.92890657013123,
+      "elapsed_sec": 461.7
+    },
+    "E4_joint_bal": {
+      "seg_miou": 62.53884434700012,
+      "seg_pix_acc": 81.540846824646,
+      "depth_absrel": 0.11669986056511374,
+      "depth_rmse": 0.4020829749057235,
+      "depth_delta1": 0.8766833699624473,
+      "norm_mean_deg": 17.8372232050703,
+      "norm_11_25": 47.59496598371767,
+      "norm_22_5": 73.70676704573341,
+      "elapsed_sec": 620.2
+    },
+    "delta_m_vs_E0_st_convnext_288_cross_res": {
+      "E3_frozen": {
+        "ret_seg_miou": 95.21,
+        "ret_depth_absrel": 106.82,
+        "ret_norm_mean_deg": 108.15,
+        "delta_m_pct": 3.04,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 95.21
+      },
+      "E4_joint_bal": {
+        "ret_seg_miou": 100.91,
+        "ret_depth_absrel": 118.25,
+        "ret_norm_mean_deg": 113.08,
+        "delta_m_pct": 9.3,
+        "worst_task": "seg_miou",
+        "worst_retention_pct": 100.91
+      }
+    }
+  },
+  "h2_native_480x640_nyu_depth": {
+    "dataset": "sayakpaul/nyu_depth_v2 (Parquet refs/convert/parquet)",
+    "native_gt_hw": [
+      480,
+      640
+    ],
+    "n_train": 3100,
+    "n_val": 654,
+    "train_raw_max": 8.27,
+    "val_raw_max": 9.96,
+    "train_depth_scale_divisor": 1.0,
+    "val_depth_scale_divisor": 1.0,
+    "epochs": 12,
+    "eval_protocol": "single-scale, upsampled to native 480x640 GT; Metric (unaligned) and Per-Image Median-Aligned reported SEPARATELY",
+    "runs": {
+      "frozen_288x384": {
+        "input_hw": [
+          288,
+          384
+        ],
+        "mode": "frozen",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2483,
+          "rmse": 0.8743,
+          "delta1": 0.4273
+        },
+        "median_aligned": {
+          "absrel": 0.1542,
+          "rmse": 0.564,
+          "delta1": 0.7714
+        },
+        "elapsed_sec": 378.1
+      },
+      "frozen_384x512": {
+        "input_hw": [
+          384,
+          512
+        ],
+        "mode": "frozen",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2511,
+          "rmse": 0.8845,
+          "delta1": 0.4165
+        },
+        "median_aligned": {
+          "absrel": 0.1569,
+          "rmse": 0.5759,
+          "delta1": 0.7691
+        },
+        "elapsed_sec": 680.0
+      },
+      "frozen_480x640": {
+        "input_hw": [
+          480,
+          640
+        ],
+        "mode": "frozen",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2785,
+          "rmse": 0.9674,
+          "delta1": 0.3603
+        },
+        "median_aligned": {
+          "absrel": 0.174,
+          "rmse": 0.6368,
+          "delta1": 0.7265
+        },
+        "elapsed_sec": 1082.5
+      },
+      "full_ft_288x384": {
+        "input_hw": [
+          288,
+          384
+        ],
+        "mode": "full_ft",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2239,
+          "rmse": 0.8227,
+          "delta1": 0.4817
+        },
+        "median_aligned": {
+          "absrel": 0.1305,
+          "rmse": 0.492,
+          "delta1": 0.8311
+        },
+        "elapsed_sec": 493.9
+      },
+      "full_ft_384x512": {
+        "input_hw": [
+          384,
+          512
+        ],
+        "mode": "full_ft",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2382,
+          "rmse": 0.8672,
+          "delta1": 0.4304
+        },
+        "median_aligned": {
+          "absrel": 0.1315,
+          "rmse": 0.4902,
+          "delta1": 0.8307
+        },
+        "elapsed_sec": 895.8
+      },
+      "full_ft_480x640": {
+        "input_hw": [
+          480,
+          640
+        ],
+        "mode": "full_ft",
+        "n_eval_imgs": 654,
+        "metric_unaligned": {
+          "absrel": 0.2556,
+          "rmse": 0.9241,
+          "delta1": 0.3838
+        },
+        "median_aligned": {
+          "absrel": 0.1378,
+          "rmse": 0.5088,
+          "delta1": 0.8166
+        },
+        "elapsed_sec": 1434.7
+      }
+    },
+    "total_elapsed_sec": 5058.4
+  },
+  "h2_native_ade20k_150_seg": {
+    "error": "CUDA out of memory. Tried to allocate 2.75 GiB. GPU 0 has a total capacity of 22.03 GiB of which 803.12 MiB is free. Including non-PyTorch memory, this process has 21.24 GiB memory in use. Of the allocated memory 16.87 GiB is allocated by PyTorch, and 3.78 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+  },
+  "total_elapsed_sec": 10981.0
+}

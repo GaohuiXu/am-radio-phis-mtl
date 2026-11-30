@@ -1,0 +1,37 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.worktrees/
+
+# Heavy model weights, checkpoints, and offline feature caches (stored on Google Drive / local disk only)
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.tar
+*.tar.done
+*.tar.part
+*.pkl
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.pdf
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+*~
+*.swp
+
+# Deduplicate byte-identical copies already tracked under figures/
+v1_runs/phase2_w2_s4/v13/demo_v13_384x512_final_v12.png
+v1_runs/stage2_all/demo_E3_frozen_nyuv2.png
+v1_runs/stage2_all/demo_E4_joint_bal_nyuv2.png

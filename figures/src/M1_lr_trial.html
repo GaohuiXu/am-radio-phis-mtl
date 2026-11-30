@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head>
+<body data-size="1000x450">
+<svg width="1000" height="450" viewBox="0 0 1000 450" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, sans-serif">
+<rect width="1000" height="450" fill="#ffffff"/>
+<text x="40" y="44" font-size="20" font-weight="500" fill="#0b0b0b">M1 · 学习率试跑：保住 seg 要小学习率，学会 pose 要大学习率</text>
+<text x="40" y="72" font-size="14" fill="#52514e">三头学生 seed 0，25% 训练池跑完整 8 epoch；各项除以官方 s 档在同一集合上的值（留出集 / NYU 调参集）</text>
+<rect x="42" y="94" width="12" height="12" transform="rotate(45 48 100)" fill="#f5b49a" stroke="#eb6834" stroke-width="1"/><text x="62" y="105" font-size="13" fill="#0b0b0b">lr 5e-4</text>
+<circle cx="170" cy="100" r="7" fill="#eb6834" stroke="#ffffff" stroke-width="2"/><text x="183" y="105" font-size="13" fill="#0b0b0b">lr 1.25e-4（选定）</text>
+<g stroke="#e1e0d9" stroke-width="1">
+<line x1="260" y1="125" x2="260" y2="360"/><line x1="345.7" y1="125" x2="345.7" y2="360"/><line x1="431.4" y1="125" x2="431.4" y2="360"/><line x1="517.1" y1="125" x2="517.1" y2="360"/><line x1="602.9" y1="125" x2="602.9" y2="360"/><line x1="688.6" y1="125" x2="688.6" y2="360"/><line x1="774.3" y1="125" x2="774.3" y2="360"/><line x1="860" y1="125" x2="860" y2="360"/>
+<line x1="60" y1="295" x2="900" y2="295"/>
+</g>
+<g font-size="13" fill="#898781" text-anchor="middle">
+<text x="260" y="382">30%</text><text x="345.7" y="382">40%</text><text x="431.4" y="382">50%</text><text x="517.1" y="382">60%</text><text x="602.9" y="382">70%</text><text x="688.6" y="382">80%</text><text x="774.3" y="382">90%</text><text x="860" y="382">100%</text>
+</g>
+<g font-size="15" fill="#0b0b0b" text-anchor="end">
+<text x="240" y="155">分割 mask AP</text><text x="240" y="210">姿态 pose AP</text><text x="240" y="265">深度 δ1</text><text x="240" y="335" font-weight="500">评分（三项均值）</text>
+</g>
+<g stroke="#c3c2b7" stroke-width="2">
+<line x1="573.7" y1="150" x2="718.6" y2="150"/><line x1="335.4" y1="205" x2="400.6" y2="205"/><line x1="824.8" y1="260" x2="834.3" y2="260"/><line x1="599.4" y1="330" x2="629.4" y2="330"/>
+</g>
+<g fill="#f5b49a" stroke="#eb6834" stroke-width="1">
+<rect x="567.7" y="144" width="12" height="12" transform="rotate(45 573.7 150)"/><rect x="394.6" y="199" width="12" height="12" transform="rotate(45 400.6 205)"/><rect x="818.8" y="254" width="12" height="12" transform="rotate(45 824.8 260)"/><rect x="593.4" y="324" width="12" height="12" transform="rotate(45 599.4 330)"/>
+</g>
+<g fill="#eb6834" stroke="#ffffff" stroke-width="2">
+<circle cx="718.6" cy="150" r="7"/><circle cx="335.4" cy="205" r="7"/><circle cx="834.3" cy="260" r="7"/><circle cx="629.4" cy="330" r="7"/>
+</g>
+<g font-size="13" fill="#0b0b0b">
+<text x="561" y="155" text-anchor="end">66.6%</text><text x="731" y="155">83.5%</text>
+<text x="323" y="210" text-anchor="end">38.8%</text><text x="413" y="210">46.4%</text>
+<text x="812" y="265" text-anchor="end">95.9%</text><text x="847" y="265">97.0%</text>
+<text x="587" y="335" text-anchor="end">69.6%</text><text x="642" y="335" font-weight="500">73.1%</text>
+</g>
+<text x="40" y="412" font-size="12" fill="#898781">学习率从 5e-4 降到 1.25e-4：mask 从 66.6% 升到 83.5%，pose 从 46.4% 降到 38.8%——同一个学习率服务不了保持型的 seg 与学习型的 pose。</text>
+<text x="40" y="432" font-size="12" fill="#898781">lr 2e-3 在前 3 个 epoch 的全部验证损失上都明显差于 5e-4，提前停掉。留出集被官方模型见过，比值只用于两档学习率之间的比较。</text>
+</svg>
+</body></html>

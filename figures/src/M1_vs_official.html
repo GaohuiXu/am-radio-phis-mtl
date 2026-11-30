@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head>
+<body data-size="1000x530">
+<svg width="1000" height="530" viewBox="0 0 1000 530" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, sans-serif">
+<rect width="1000" height="530" fill="#ffffff"/>
+<text x="40" y="44" font-size="20" font-weight="500" fill="#0b0b0b">M1 · 学生与教师相对官方 s 档单任务模型</text>
+<text x="40" y="72" font-size="14" fill="#52514e">官方 s 档 = 100%（三个模型分别跑，真值训练、训得更久）；AbsRel 取倒数；COCO val2017 / NYUv2 test，学生为 3 个 seed 均值</text>
+<circle cx="48" cy="100" r="6" fill="#eb6834" stroke="#ffffff" stroke-width="1.5"/><text x="60" y="105" font-size="13" fill="#0b0b0b">三头学生（1 个模型）</text>
+<circle cx="250" cy="100" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"/><text x="262" y="105" font-size="13" fill="#0b0b0b">单任务学生（3 个模型）</text>
+<circle cx="470" cy="100" r="6" fill="#1baf7a" stroke="#ffffff" stroke-width="1.5"/><text x="482" y="105" font-size="13" fill="#0b0b0b">教师 x 档（3 个模型）</text>
+<g stroke="#f1efe8" stroke-width="1">
+<line x1="60" y1="190" x2="900" y2="190"/><line x1="60" y1="260" x2="900" y2="260"/><line x1="60" y1="330" x2="900" y2="330"/><line x1="60" y1="400" x2="900" y2="400"/>
+</g>
+<g stroke="#e1e0d9" stroke-width="1">
+<line x1="270" y1="125" x2="270" y2="462"/><line x1="366.9" y1="125" x2="366.9" y2="462"/><line x1="463.8" y1="125" x2="463.8" y2="462"/><line x1="560.8" y1="125" x2="560.8" y2="462"/><line x1="754.6" y1="125" x2="754.6" y2="462"/><line x1="851.5" y1="125" x2="851.5" y2="462"/>
+</g>
+<g font-size="13" fill="#898781" text-anchor="middle">
+<text x="270" y="484">60%</text><text x="366.9" y="484">70%</text><text x="463.8" y="484">80%</text><text x="560.8" y="484">90%</text><text x="657.7" y="484" fill="#52514e">官方 s 档 = 100%</text><text x="754.6" y="484">110%</text><text x="851.5" y="484">120%</text>
+</g>
+<line x1="657.7" y1="125" x2="657.7" y2="465" stroke="#8f8e88" stroke-width="1.5" stroke-dasharray="5 4"/>
+<g font-size="15" fill="#0b0b0b" text-anchor="end">
+<text x="250" y="160">检测 box AP</text><text x="250" y="230">分割 mask AP</text><text x="250" y="300">姿态 pose AP</text><text x="250" y="370">深度 δ1</text><text x="250" y="440">深度 AbsRel</text>
+</g>
+<g stroke="#ffffff" stroke-width="1.5">
+<circle cx="477.4" cy="139" r="6" fill="#eb6834"/><circle cx="604.4" cy="155" r="6" fill="#2a78d6"/><circle cx="841.8" cy="171" r="6" fill="#1baf7a"/>
+<circle cx="508.4" cy="209" r="6" fill="#eb6834"/><circle cx="614.1" cy="225" r="6" fill="#2a78d6"/><circle cx="825.4" cy="241" r="6" fill="#1baf7a"/>
+<circle cx="352.4" cy="279" r="6" fill="#eb6834"/><circle cx="366.0" cy="295" r="6" fill="#2a78d6"/><circle cx="788.5" cy="311" r="6" fill="#1baf7a"/>
+<circle cx="655.8" cy="349" r="6" fill="#eb6834"/><circle cx="702.3" cy="365" r="6" fill="#2a78d6"/><circle cx="712.9" cy="381" r="6" fill="#1baf7a"/>
+<circle cx="646.1" cy="419" r="6" fill="#eb6834"/><circle cx="794.4" cy="435" r="6" fill="#2a78d6"/><circle cx="858.3" cy="451" r="6" fill="#1baf7a"/>
+</g>
+<g font-size="12" fill="#0b0b0b">
+<text x="487.4" y="143">81.4%</text><text x="614.4" y="159">94.5%</text><text x="851.8" y="175">119.0%</text>
+<text x="518.4" y="213">84.6%</text><text x="604.1" y="229" text-anchor="end">95.5%</text><text x="835.4" y="245">117.3%</text>
+<text x="362.4" y="283">68.5%</text><text x="376.0" y="299">69.9%</text><text x="798.5" y="315">113.5%</text>
+<text x="665.8" y="353">99.8%</text><text x="712.3" y="369">104.6%</text><text x="722.9" y="385">105.7%</text>
+<text x="636.1" y="423" text-anchor="end">98.8%</text><text x="804.4" y="439">114.1%</text><text x="868.3" y="455">120.7%</text>
+</g>
+<text x="40" y="512" font-size="12" fill="#898781">姿态两臂都只有官方的约七成：8 个 epoch 内随机初始化的 pose 头还没训到位（与共享无关）。深度单任务学生超过官方 s 档，说明深度蒸馏本身有效。</text>
+</svg>
+</body></html>

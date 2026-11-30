@@ -1,0 +1,197 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "vram_gb": 14.56,
+    "bf16_supported": true,
+    "torch_version": "2.14.1+cu130",
+    "selected_amp_dtype": "torch.float16"
+  },
+  "datasets": {
+    "tanganke/nyuv2": {
+      "splits": {
+        "train": 795,
+        "val": 654
+      },
+      "columns": [
+        "image",
+        "segmentation",
+        "depth",
+        "normal",
+        "noise"
+      ],
+      "load_sec": 107.54,
+      "sample_image": "tensor shape=(3, 288, 384) dtype=torch.float32 min=0.0000 max=1.0000",
+      "sample_segmentation": "tensor shape=(288, 384) dtype=torch.int64 min=-1.0000 max=11.0000",
+      "sample_depth": "tensor shape=(1, 288, 384) dtype=torch.float32 min=0.0000 max=3.4441",
+      "sample_normal": "tensor shape=(3, 288, 384) dtype=torch.float32 min=-1.0000 max=1.0000",
+      "sample_noise": "tensor shape=(1, 288, 384) dtype=torch.float32 min=0.0000 max=1.0000"
+    },
+    "1aurent/ADE20K": {
+      "ok": true,
+      "columns": [
+        "image",
+        "segmentations",
+        "instances",
+        "filename",
+        "folder",
+        "source",
+        "scene",
+        "objects"
+      ],
+      "img": "image: PIL RGB (400, 266)",
+      "probe_sec": 2.5
+    },
+    "detection-datasets/coco": {
+      "ok": true,
+      "columns": [
+        "image_id",
+        "image",
+        "width",
+        "height",
+        "objects"
+      ],
+      "img": "image: PIL RGB (640, 480)",
+      "probe_sec": 7.17
+    },
+    "timm/oxford-iiit-pet": {
+      "ok": true,
+      "columns": [
+        "image",
+        "label",
+        "image_id",
+        "label_cat_dog"
+      ],
+      "img": "image: PIL RGB (500, 334)",
+      "probe_sec": 2.19
+    }
+  },
+  "models": {
+    "siglip_vision": {
+      "params_M": 428.23,
+      "load_sec": 22.4
+    },
+    "dinov2_large": {
+      "params_M": 304.37,
+      "load_sec": 24.8
+    },
+    "depth_anything_v2_large": {
+      "params_M": 335.32,
+      "load_sec": 32.4
+    },
+    "student_vit_small": {
+      "params_M": 21.67,
+      "load_sec": 2.5
+    },
+    "all_models_vram_gb": 2.93
+  },
+  "features": {
+    "shapes": {
+      "siglip_sum": [
+        16,
+        1152
+      ],
+      "siglip_pat": [
+        16,
+        729,
+        1152
+      ],
+      "dino_cls": [
+        16,
+        1024
+      ],
+      "dino_pat": [
+        16,
+        576,
+        1024
+      ],
+      "dav2_neck_raw": [
+        16,
+        256,
+        192,
+        192
+      ],
+      "dav2_pat_24x24": [
+        16,
+        576,
+        256
+      ],
+      "student_tokens": [
+        16,
+        577,
+        384
+      ]
+    },
+    "throughput_imgs_per_sec": 5.79,
+    "peak_vram_gb": 5.03
+  },
+  "phis": {
+    "siglip_sum": {
+      "dim": 1152,
+      "phi": 0.33536,
+      "phi_sq_mean_var": 0.11247,
+      "raw_var_min": 0.009796,
+      "raw_var_max": 1.159,
+      "max_cosine_err": 9e-07,
+      "max_inverse_err": 1e-06,
+      "sample_z_var_mean": 0.8374
+    },
+    "siglip_pat": {
+      "dim": 1152,
+      "phi": 1.53344,
+      "phi_sq_mean_var": 2.35143,
+      "raw_var_min": 0.128814,
+      "raw_var_max": 441.234,
+      "max_cosine_err": 1e-06,
+      "max_inverse_err": 3.1e-05,
+      "sample_z_var_mean": 0.9715
+    },
+    "dino_cls": {
+      "dim": 1024,
+      "phi": 1.31898,
+      "phi_sq_mean_var": 1.73972,
+      "raw_var_min": 0.012791,
+      "raw_var_max": 5.0226,
+      "max_cosine_err": 7e-07,
+      "max_inverse_err": 4e-06,
+      "sample_z_var_mean": 0.9303
+    },
+    "dino_pat": {
+      "dim": 1024,
+      "phi": 1.36756,
+      "phi_sq_mean_var": 1.87022,
+      "raw_var_min": 0.018683,
+      "raw_var_max": 28.7882,
+      "max_cosine_err": 9e-07,
+      "max_inverse_err": 7e-06,
+      "sample_z_var_mean": 0.9784
+    },
+    "dav2_neck": {
+      "dim": 256,
+      "phi": 30.34556,
+      "phi_sq_mean_var": 920.85315,
+      "raw_var_min": 16.765463,
+      "raw_var_max": 29988.4112,
+      "max_cosine_err": 1.2e-06,
+      "max_inverse_err": 0.000366,
+      "sample_z_var_mean": 0.9859
+    }
+  },
+  "cka": {
+    "siglip_sum ~ siglip_pat": 0.9598,
+    "siglip_sum ~ dino_cls": 0.7955,
+    "siglip_sum ~ dino_pat": 0.8269,
+    "siglip_sum ~ dav2_neck": 0.1029,
+    "siglip_sum ~ student_init": 0.7565,
+    "siglip_pat ~ dino_cls": 0.7887,
+    "siglip_pat ~ dino_pat": 0.819,
+    "siglip_pat ~ dav2_neck": 0.0973,
+    "siglip_pat ~ student_init": 0.7423,
+    "dino_cls ~ dino_pat": 0.8495,
+    "dino_cls ~ dav2_neck": 0.1398,
+    "dino_cls ~ student_init": 0.7278,
+    "dino_pat ~ dav2_neck": 0.1407,
+    "dino_pat ~ student_init": 0.8159,
+    "dav2_neck ~ student_init": 0.1326
+  }
+}

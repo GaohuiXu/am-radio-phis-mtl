@@ -1,0 +1,808 @@
+{
+  "gpu_name": "NVIDIA L4",
+  "amp_dtype": "torch.bfloat16",
+  "batch_size": 16,
+  "total_sec": 15351.3,
+  "extracted_samples_this_run": 56000,
+  "total_shards_done_on_drive": 60,
+  "target_shards": 60,
+  "drive_dir": "/content/drive/MyDrive/multi_teacher_distill/cache_v2",
+  "phis_stats_exists": true,
+  "shards": [
+    {
+      "shard_id": 0,
+      "file": "shard_000.tar",
+      "samples": 1000,
+      "resumed": true
+    },
+    {
+      "shard_id": 1,
+      "file": "shard_001.tar",
+      "samples": 1000,
+      "resumed": true
+    },
+    {
+      "shard_id": 2,
+      "file": "shard_002.tar",
+      "samples": 1000,
+      "resumed": true
+    },
+    {
+      "shard_id": 3,
+      "file": "shard_003.tar",
+      "samples": 1000,
+      "resumed": true
+    },
+    {
+      "shard_id": 4,
+      "file": "shard_004.tar",
+      "samples": 1000,
+      "gb": 4.729,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 238.2,
+      "copy_sec": 17.6
+    },
+    {
+      "shard_id": 5,
+      "file": "shard_005.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 340.2,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 6,
+      "file": "shard_006.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 232.4,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 7,
+      "file": "shard_007.tar",
+      "samples": 1000,
+      "gb": 4.732,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 234.2,
+      "copy_sec": 17.2
+    },
+    {
+      "shard_id": 8,
+      "file": "shard_008.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 234.4,
+      "copy_sec": 17.5
+    },
+    {
+      "shard_id": 9,
+      "file": "shard_009.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 236.1,
+      "copy_sec": 17.0
+    },
+    {
+      "shard_id": 10,
+      "file": "shard_010.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.5,
+      "copy_sec": 16.2
+    },
+    {
+      "shard_id": 11,
+      "file": "shard_011.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 235.1,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 12,
+      "file": "shard_012.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 233.7,
+      "copy_sec": 17.0
+    },
+    {
+      "shard_id": 13,
+      "file": "shard_013.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 400,
+        "ade20k": 400
+      },
+      "sec": 233.6,
+      "copy_sec": 16.1
+    },
+    {
+      "shard_id": 14,
+      "file": "shard_014.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "sun397": 200,
+        "ade20k": 400
+      },
+      "sec": 324.2,
+      "copy_sec": 17.3
+    },
+    {
+      "shard_id": 15,
+      "file": "shard_015.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 234.2,
+      "copy_sec": 19.6
+    },
+    {
+      "shard_id": 16,
+      "file": "shard_016.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 233.6,
+      "copy_sec": 16.4
+    },
+    {
+      "shard_id": 17,
+      "file": "shard_017.tar",
+      "samples": 1000,
+      "gb": 4.732,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 17.6
+    },
+    {
+      "shard_id": 18,
+      "file": "shard_018.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 17.4
+    },
+    {
+      "shard_id": 19,
+      "file": "shard_019.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 234.4,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 20,
+      "file": "shard_020.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 280.7,
+      "copy_sec": 15.2
+    },
+    {
+      "shard_id": 21,
+      "file": "shard_021.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 702.5,
+      "copy_sec": 16.8
+    },
+    {
+      "shard_id": 22,
+      "file": "shard_022.tar",
+      "samples": 1000,
+      "gb": 4.728,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 16.0
+    },
+    {
+      "shard_id": 23,
+      "file": "shard_023.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 1092.2,
+      "copy_sec": 16.7
+    },
+    {
+      "shard_id": 24,
+      "file": "shard_024.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 400,
+        "ade20k": 400
+      },
+      "sec": 233.6,
+      "copy_sec": 16.2
+    },
+    {
+      "shard_id": 25,
+      "file": "shard_025.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 235.8,
+      "copy_sec": 16.9
+    },
+    {
+      "shard_id": 26,
+      "file": "shard_026.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 234.1,
+      "copy_sec": 17.0
+    },
+    {
+      "shard_id": 27,
+      "file": "shard_027.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "sun397": 200,
+        "ade20k": 400
+      },
+      "sec": 234.4,
+      "copy_sec": 16.3
+    },
+    {
+      "shard_id": 28,
+      "file": "shard_028.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 235.0,
+      "copy_sec": 16.7
+    },
+    {
+      "shard_id": 29,
+      "file": "shard_029.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 351.6,
+      "copy_sec": 17.4
+    },
+    {
+      "shard_id": 30,
+      "file": "shard_030.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 231.8,
+      "copy_sec": 16.8
+    },
+    {
+      "shard_id": 31,
+      "file": "shard_031.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 400,
+        "ade20k": 400
+      },
+      "sec": 419.3,
+      "copy_sec": 17.2
+    },
+    {
+      "shard_id": 32,
+      "file": "shard_032.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "sun397": 200,
+        "ade20k": 400
+      },
+      "sec": 228.3,
+      "copy_sec": 17.0
+    },
+    {
+      "shard_id": 33,
+      "file": "shard_033.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 234.6,
+      "copy_sec": 16.5
+    },
+    {
+      "shard_id": 34,
+      "file": "shard_034.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "sun397": 200,
+        "ade20k": 400
+      },
+      "sec": 233.8,
+      "copy_sec": 16.5
+    },
+    {
+      "shard_id": 35,
+      "file": "shard_035.tar",
+      "samples": 1000,
+      "gb": 4.732,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 17.5
+    },
+    {
+      "shard_id": 36,
+      "file": "shard_036.tar",
+      "samples": 1000,
+      "gb": 4.732,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "sun397": 200,
+        "coco": 400
+      },
+      "sec": 236.1,
+      "copy_sec": 18.0
+    },
+    {
+      "shard_id": 37,
+      "file": "shard_037.tar",
+      "samples": 1000,
+      "gb": 4.73,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 38,
+      "file": "shard_038.tar",
+      "samples": 1000,
+      "gb": 4.728,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 400,
+        "coco": 400
+      },
+      "sec": 333.5,
+      "copy_sec": 16.7
+    },
+    {
+      "shard_id": 39,
+      "file": "shard_039.tar",
+      "samples": 1000,
+      "gb": 4.729,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 16.5
+    },
+    {
+      "shard_id": 40,
+      "file": "shard_040.tar",
+      "samples": 1000,
+      "gb": 4.732,
+      "indoor": 700,
+      "sources": {
+        "coco": 400,
+        "ade20k": 400,
+        "sun397": 200
+      },
+      "sec": 234.3,
+      "copy_sec": 17.2
+    },
+    {
+      "shard_id": 41,
+      "file": "shard_041.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "ade20k": 400,
+        "coco": 400,
+        "sun397": 200
+      },
+      "sec": 299.3,
+      "copy_sec": 16.2
+    },
+    {
+      "shard_id": 42,
+      "file": "shard_042.tar",
+      "samples": 1000,
+      "gb": 4.731,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "ade20k": 270,
+        "coco": 530
+      },
+      "sec": 235.3,
+      "copy_sec": 17.4
+    },
+    {
+      "shard_id": 43,
+      "file": "shard_043.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 734,
+        "ade20k": 66
+      },
+      "sec": 233.6,
+      "copy_sec": 17.7
+    },
+    {
+      "shard_id": 44,
+      "file": "shard_044.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 734,
+        "sun397": 200,
+        "ade20k": 66
+      },
+      "sec": 233.8,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 45,
+      "file": "shard_045.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 734,
+        "ade20k": 66
+      },
+      "sec": 233.6,
+      "copy_sec": 17.2
+    },
+    {
+      "shard_id": 46,
+      "file": "shard_046.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 782,
+        "sun397": 200,
+        "ade20k": 18
+      },
+      "sec": 233.7,
+      "copy_sec": 17.6
+    },
+    {
+      "shard_id": 47,
+      "file": "shard_047.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 16.6
+    },
+    {
+      "shard_id": 48,
+      "file": "shard_048.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 17.6
+    },
+    {
+      "shard_id": 49,
+      "file": "shard_049.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 17.7
+    },
+    {
+      "shard_id": 50,
+      "file": "shard_050.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.9,
+      "copy_sec": 16.9
+    },
+    {
+      "shard_id": 51,
+      "file": "shard_051.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 19.5
+    },
+    {
+      "shard_id": 52,
+      "file": "shard_052.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 17.5
+    },
+    {
+      "shard_id": 53,
+      "file": "shard_053.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.9,
+      "copy_sec": 16.1
+    },
+    {
+      "shard_id": 54,
+      "file": "shard_054.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 234.5,
+      "copy_sec": 16.5
+    },
+    {
+      "shard_id": 55,
+      "file": "shard_055.tar",
+      "samples": 1000,
+      "gb": 4.733,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 18.6
+    },
+    {
+      "shard_id": 56,
+      "file": "shard_056.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.7,
+      "copy_sec": 17.2
+    },
+    {
+      "shard_id": 57,
+      "file": "shard_057.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 800
+      },
+      "sec": 234.2,
+      "copy_sec": 17.8
+    },
+    {
+      "shard_id": 58,
+      "file": "shard_058.tar",
+      "samples": 1000,
+      "gb": 4.735,
+      "indoor": 700,
+      "sources": {
+        "sun397": 200,
+        "coco": 800
+      },
+      "sec": 233.9,
+      "copy_sec": 17.6
+    },
+    {
+      "shard_id": 59,
+      "file": "shard_059.tar",
+      "samples": 1000,
+      "gb": 4.734,
+      "indoor": 700,
+      "sources": {
+        "coco": 800,
+        "sun397": 200
+      },
+      "sec": 233.8,
+      "copy_sec": 15.6
+    }
+  ]
+}

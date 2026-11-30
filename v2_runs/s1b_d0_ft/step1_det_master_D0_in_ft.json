@@ -1,0 +1,234 @@
+{
+  "gpu": "NVIDIA L4",
+  "vram_gb": 23.66,
+  "coco_prep_timings": {
+    "dl_ann_sec": 4.5,
+    "unzip_ann_sec": 7.1,
+    "dl_train_sec": 86.7,
+    "unzip_train_sec": 111.8,
+    "dl_val_sec": 7.8,
+    "unzip_val_sec": 4.7
+  },
+  "arms": {
+    "D0_in_ft": {
+      "arm": "D0_in_ft",
+      "status": "completed",
+      "gpu": "NVIDIA L4",
+      "vram_gb": 23.66,
+      "hw": [
+        384,
+        512
+      ],
+      "init_source": "timm_pretrained:convnext_tiny.fb_in22k_ft_in1k_384",
+      "freeze_bb": false,
+      "joint_nyu": false,
+      "nyu_cadence": null,
+      "nyu_grad_weight": null,
+      "use_lora": false,
+      "lora_info": null,
+      "lora_merged_layers": 0,
+      "epochs": 12,
+      "batch_size": 32,
+      "lr_head": 0.0012,
+      "lr_bb": 0.0001,
+      "seed": 42,
+      "train_nonempty_imgs": 114792,
+      "steps_per_epoch": 3587,
+      "official_coco_val2017_last_pt": {
+        "AP": 37.16,
+        "AP50": 57.21,
+        "AP75": 39.44,
+        "AP_S": 18.98,
+        "AP_M": 41.87,
+        "AP_L": 55.1,
+        "person_AP": 46.33,
+        "person_AP50": 73.7,
+        "person_AP75": 48.75,
+        "num_dets": 499952,
+        "eval_sec": 118.1,
+        "protocol": "NMS (score_thresh=0.05, nms_iou=0.6, max_dets=100)"
+      },
+      "official_nyuv2_test_last_pt": null,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3564,
+          "train_cls": 0.3586,
+          "train_box": 0.3494,
+          "train_ctr": 0.6484,
+          "epoch_sec": 1857.8,
+          "img_per_sec": 61.8,
+          "peak_vram_gb": 8.53,
+          "heldout_2500": {
+            "AP": 27.01,
+            "AP50": 45.74,
+            "AP75": 27.82,
+            "AP_S": 12.03,
+            "AP_M": 32.12,
+            "AP_L": 41.41,
+            "person_AP": 37.33,
+            "person_AP50": 67.15,
+            "person_AP75": 37.64,
+            "num_dets": 250000,
+            "eval_sec": 62.7,
+            "protocol": "NMS (score_thresh=0.05, nms_iou=0.6, max_dets=100)"
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.1912,
+          "train_cls": 0.272,
+          "train_box": 0.2811,
+          "train_ctr": 0.638,
+          "epoch_sec": 1776.5,
+          "img_per_sec": 64.6,
+          "peak_vram_gb": 8.53
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.1459,
+          "train_cls": 0.2478,
+          "train_box": 0.2631,
+          "train_ctr": 0.635,
+          "epoch_sec": 1742.8,
+          "img_per_sec": 65.9,
+          "peak_vram_gb": 8.54
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.1145,
+          "train_cls": 0.2306,
+          "train_box": 0.2509,
+          "train_ctr": 0.6329,
+          "epoch_sec": 1727.5,
+          "img_per_sec": 66.4,
+          "peak_vram_gb": 8.54,
+          "heldout_2500": {
+            "AP": 34.66,
+            "AP50": 55.3,
+            "AP75": 36.79,
+            "AP_S": 17.47,
+            "AP_M": 38.96,
+            "AP_L": 50.16,
+            "person_AP": 43.08,
+            "person_AP50": 71.8,
+            "person_AP75": 44.82,
+            "num_dets": 250000,
+            "eval_sec": 64.2,
+            "protocol": "NMS (score_thresh=0.05, nms_iou=0.6, max_dets=100)"
+          }
+        },
+        {
+          "epoch": 5,
+          "train_loss": 1.0892,
+          "train_cls": 0.2168,
+          "train_box": 0.2413,
+          "train_ctr": 0.6312,
+          "epoch_sec": 1704.4,
+          "img_per_sec": 67.3,
+          "peak_vram_gb": 8.54
+        },
+        {
+          "epoch": 6,
+          "train_loss": 1.0686,
+          "train_cls": 0.2053,
+          "train_box": 0.2335,
+          "train_ctr": 0.6298,
+          "epoch_sec": 1706.0,
+          "img_per_sec": 67.3,
+          "peak_vram_gb": 8.53
+        },
+        {
+          "epoch": 7,
+          "train_loss": 1.0502,
+          "train_cls": 0.1951,
+          "train_box": 0.2266,
+          "train_ctr": 0.6286,
+          "epoch_sec": 1704.0,
+          "img_per_sec": 67.4,
+          "peak_vram_gb": 8.54
+        },
+        {
+          "epoch": 8,
+          "train_loss": 1.0346,
+          "train_cls": 0.1863,
+          "train_box": 0.2207,
+          "train_ctr": 0.6275,
+          "epoch_sec": 1704.8,
+          "img_per_sec": 67.3,
+          "peak_vram_gb": 8.54,
+          "heldout_2500": {
+            "AP": 37.78,
+            "AP50": 57.96,
+            "AP75": 40.52,
+            "AP_S": 19.13,
+            "AP_M": 42.35,
+            "AP_L": 53.85,
+            "person_AP": 45.55,
+            "person_AP50": 72.95,
+            "person_AP75": 48.0,
+            "num_dets": 250000,
+            "eval_sec": 53.3,
+            "protocol": "NMS (score_thresh=0.05, nms_iou=0.6, max_dets=100)"
+          }
+        },
+        {
+          "epoch": 9,
+          "train_loss": 1.0221,
+          "train_cls": 0.1793,
+          "train_box": 0.2161,
+          "train_ctr": 0.6267,
+          "epoch_sec": 1705.8,
+          "img_per_sec": 67.3,
+          "peak_vram_gb": 8.54
+        },
+        {
+          "epoch": 10,
+          "train_loss": 1.0119,
+          "train_cls": 0.1738,
+          "train_box": 0.2122,
+          "train_ctr": 0.6259,
+          "epoch_sec": 1705.8,
+          "img_per_sec": 67.3,
+          "peak_vram_gb": 8.53
+        },
+        {
+          "epoch": 11,
+          "train_loss": 1.0053,
+          "train_cls": 0.17,
+          "train_box": 0.2099,
+          "train_ctr": 0.6255,
+          "epoch_sec": 1702.9,
+          "img_per_sec": 67.4,
+          "peak_vram_gb": 8.54
+        },
+        {
+          "epoch": 12,
+          "train_loss": 1.0021,
+          "train_cls": 0.1683,
+          "train_box": 0.2085,
+          "train_ctr": 0.6253,
+          "epoch_sec": 1707.2,
+          "img_per_sec": 67.2,
+          "peak_vram_gb": 8.53,
+          "heldout_2500": {
+            "AP": 38.51,
+            "AP50": 58.82,
+            "AP75": 41.46,
+            "AP_S": 19.68,
+            "AP_M": 42.7,
+            "AP_L": 54.52,
+            "person_AP": 46.31,
+            "person_AP50": 73.53,
+            "person_AP75": 49.14,
+            "num_dets": 250000,
+            "eval_sec": 58.6,
+            "protocol": "NMS (score_thresh=0.05, nms_iou=0.6, max_dets=100)"
+          }
+        }
+      ],
+      "total_elapsed_sec": 21186.2
+    }
+  },
+  "total_elapsed_sec": 21418.9
+}

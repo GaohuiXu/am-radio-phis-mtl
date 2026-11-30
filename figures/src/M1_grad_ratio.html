@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head>
+<body data-size="1000x548">
+<svg width="1000" height="548" viewBox="0 0 1000 548" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans CJK SC, sans-serif">
+<rect width="1000" height="548" fill="#ffffff"/>
+<text x="40" y="44" font-size="20" font-weight="500" fill="#0b0b0b">M1 · 共享层上各任务梯度范数之比（以 seg 为 1）</text>
+<text x="40" y="72" font-size="14" fill="#52514e">三头学生 seed 0，训练池上 20 个 batch，对 0–22 层求梯度（对数坐标）；比值 &gt; 1 表示该任务对共享层的拉力大于 seg</text>
+<g stroke="#e1e0d9" stroke-width="1">
+<line x1="200" y1="370.7" x2="800" y2="370.7"/><line x1="200" y1="176.3" x2="800" y2="176.3"/>
+</g>
+<line x1="200" y1="273.5" x2="800" y2="273.5" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="205" y="265" font-size="13" fill="#52514e">与 seg 同量级</text>
+<g font-size="13" fill="#898781" text-anchor="end">
+<text x="190" y="375.7">0.1×</text><text x="190" y="278.5">1×</text><text x="190" y="181.3">10×</text>
+</g>
+<g font-size="14" fill="#0b0b0b" text-anchor="middle">
+<text x="260" y="432">开训时（初始化后）</text><text x="500" y="432">第 1 个 epoch 后</text><text x="740" y="432">训练结束</text>
+</g>
+<g font-size="12" fill="#898781" text-anchor="middle">
+<text x="260" y="452">o2m 权重 0.8</text><text x="500" y="452">o2m 权重 0.7</text><text x="740" y="452">o2m 权重 0.1</text>
+</g>
+<polyline points="260,375.2 500,356.5 740,269.5" fill="none" stroke="#6e6d68" stroke-width="2" stroke-dasharray="6 4"/>
+<g fill="#6e6d68" stroke="#ffffff" stroke-width="2">
+<rect x="254" y="369.2" width="12" height="12"/><rect x="494" y="350.5" width="12" height="12"/><rect x="734" y="263.5" width="12" height="12"/>
+</g>
+<polyline points="260,155.5 500,209.1 740,202.4" fill="none" stroke="#eb6834" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#eb6834" stroke="#ffffff" stroke-width="2">
+<circle cx="260" cy="155.5" r="7"/><circle cx="500" cy="209.1" r="7"/><circle cx="740" cy="202.4" r="7"/>
+</g>
+<g font-size="14" font-weight="500" fill="#0b0b0b" text-anchor="middle">
+<text x="260" y="139">16.4×</text><text x="500" y="192">4.6×</text><text x="740" y="185">5.4×</text>
+<text x="260" y="400">0.09×</text><text x="500" y="381">0.14×</text><text x="740" y="252">1.1×</text>
+</g>
+<g font-size="13" fill="#0b0b0b">
+<text x="760" y="207">pose / seg（实线）</text><text x="760" y="298">depth / seg（虚线）</text>
+</g>
+<text x="40" y="490" font-size="12" fill="#898781">开训时 pose 头是随机初始化的，梯度是 seg 的 16 倍；总梯度按范数 10 裁剪，早期共享层的更新方向主要由 pose 决定。</text>
+<text x="40" y="510" font-size="12" fill="#898781">三者两两余弦在 −0.02 ~ +0.15，近乎正交：冲突在量级，不在方向。o2m 权重衰减只作用于 seg、pose 的回传，深度的相对拉力因此从 0.14 升到 1.1。</text>
+</svg>
+</body></html>

@@ -1,0 +1,261 @@
+{
+  "gpu_name": "Tesla T4",
+  "amp_dtype": "torch.float16",
+  "total_probe_sec": 218.2,
+  "google_drive": {
+    "mounted": true,
+    "total_tb": 0.23,
+    "free_tb": 0.219,
+    "write_32mb_sec": 0.051,
+    "write_mb_per_sec": 629.2,
+    "read_32mb_sec": 0.033,
+    "read_mb_per_sec": 979.8,
+    "target_dir": "/content/drive/MyDrive/multi_teacher_distill/cache_v2"
+  },
+  "datasets_schema": {
+    "ADE20K": {
+      "sample_scenes": [
+        "['indoor', 'cultural', 'apse indoor']",
+        "['indoor', 'cultural', 'aquarium']",
+        "['indoor', 'cultural', 'arcade']",
+        "['indoor', 'cultural', 'archive']",
+        "['indoor', 'cultural', 'armory']",
+        "['indoor', 'cultural', 'art_gallery']",
+        "['indoor', 'cultural', 'art_school']",
+        "['indoor', 'cultural', 'art_studio']"
+      ],
+      "sample_folders": [
+        "ADE20K_2021_17_01/images/ADE/training/cultural/apse__indoor",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/aquarium",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/arcade",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/archive",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/armory",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/art_gallery",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/art_school",
+        "ADE20K_2021_17_01/images/ADE/training/cultural/art_studio"
+      ]
+    },
+    "COCO": {
+      "category_names_head": [
+        "person",
+        "bicycle",
+        "car",
+        "motorcycle",
+        "airplane",
+        "bus",
+        "train",
+        "truck",
+        "boat",
+        "traffic light",
+        "fire hydrant",
+        "stop sign",
+        "parking meter",
+        "bench",
+        "bird",
+        "cat",
+        "dog",
+        "horse",
+        "sheep",
+        "cow"
+      ],
+      "n_categories": 80,
+      "sample_objects": {
+        "bbox_id": "[1038967, 1039564, 1058555, 1534147, 1913551, 1913746, 1913856, 1914001]",
+        "category": "[45, 45, 50, 45, 49, 49, 49, 49]",
+        "bbox": "[[1.08, 187.69, 612.6700000000001, 473.53], [311.73, 4.31, 631.01, 232.99], [249",
+        "area": "[120057.13925, 44434.751099999994, 49577.94434999999, 24292.781700000007, 2239.2"
+      }
+    },
+    "SUN397": {
+      "total_classes": 397,
+      "indoor_matched_count": 129,
+      "sample_indoor_classes": [
+        "apartment building outdoor",
+        "apse indoor",
+        "art studio",
+        "attic",
+        "badminton court indoor",
+        "bakery shop",
+        "balcony exterior",
+        "balcony interior",
+        "ballroom",
+        "basement",
+        "bathroom",
+        "bazaar indoor",
+        "bedroom",
+        "bistro indoor",
+        "bookstore",
+        "booth indoor",
+        "botanical garden",
+        "bow window indoor",
+        "brewery indoor",
+        "butchers shop",
+        "cafeteria",
+        "candy store",
+        "casino indoor",
+        "cathedral indoor",
+        "cavern indoor"
+      ]
+    }
+  },
+  "models_info": {
+    "T1_siglip": {
+      "params_M": 428.23,
+      "load_sec": 39.3
+    },
+    "T2_dinov2": {
+      "params_M": 304.37,
+      "load_sec": 10.8
+    },
+    "T3_dav2": {
+      "params_M": 335.32,
+      "load_sec": 17.3
+    },
+    "T4_sam2.1_hiera_l": {
+      "params_M": 216.92,
+      "load_sec": 17.9
+    },
+    "T5_dsine": {
+      "err_hugoycj/DSINE-hub": "Missing dependencies: geffnet",
+      "err_baegwangbin/DSINE": "Missing dependencies: geffnet"
+    },
+    "all_5_teachers_vram_gb": 2.41
+  },
+  "sam2_probe": {
+    "res_512": {
+      "ok": false,
+      "error": "view size is not compatible with input tensor's size and stride (at least one dimension spans across two contiguous subspaces). Use .reshape(...) instead."
+    },
+    "res_1024": {
+      "ok": true,
+      "shapes": [
+        [
+          4,
+          32,
+          256,
+          256
+        ],
+        [
+          4,
+          64,
+          128,
+          128
+        ],
+        [
+          4,
+          256,
+          64,
+          64
+        ]
+      ],
+      "ms_b4": 697.4
+    }
+  },
+  "sam2_selected_res": 1024,
+  "dsine_probe": {},
+  "throughput": {
+    "batch_size": 8,
+    "extract_64_imgs_sec": 23.83,
+    "imgs_per_sec_all_5_teachers": 2.69,
+    "peak_vram_gb": 6.65,
+    "est_60k_samples_hours_this_gpu": 6.21
+  },
+  "storage_math": {
+    "mb_per_sample_features_only": 4.62,
+    "est_60k_samples_gb_plus_jpeg": 274.2
+  },
+  "features_phis_and_int8": {
+    "siglip_sum": {
+      "shape": [
+        1152
+      ],
+      "storage": "fp16_lossless",
+      "kb_per_sample": 2.2,
+      "phi_sq_mean_var": 0.172,
+      "phis_max_cos_err": 1.0728836059570312e-06,
+      "phis_max_inv_err": 1.5497207641601562e-06,
+      "int8_raw_cos": 1.0
+    },
+    "siglip_pat": {
+      "shape": [
+        27,
+        27,
+        1152
+      ],
+      "storage": "int8_per_token",
+      "kb_per_sample": 821.5,
+      "phi_sq_mean_var": 2.3048,
+      "phis_max_cos_err": 1.0728836059570312e-06,
+      "phis_max_inv_err": 2.288818359375e-05,
+      "int8_raw_cos": 0.999186,
+      "int8_phis_cos": 0.998761
+    },
+    "dino_cls": {
+      "shape": [
+        1024
+      ],
+      "storage": "fp16_lossless",
+      "kb_per_sample": 2.0,
+      "phi_sq_mean_var": 1.8231,
+      "phis_max_cos_err": 8.344650268554688e-07,
+      "phis_max_inv_err": 3.5762786865234375e-06,
+      "int8_raw_cos": 1.0
+    },
+    "dino_pat": {
+      "shape": [
+        37,
+        37,
+        1024
+      ],
+      "storage": "int8_per_token",
+      "kb_per_sample": 1371.7,
+      "phi_sq_mean_var": 1.8722,
+      "phis_max_cos_err": 8.940696716308594e-07,
+      "phis_max_inv_err": 7.62939453125e-06,
+      "int8_raw_cos": 0.999876,
+      "int8_phis_cos": 0.999876
+    },
+    "dino_mid": {
+      "shape": [
+        37,
+        37,
+        1024
+      ],
+      "storage": "int8_per_token",
+      "kb_per_sample": 1371.7,
+      "phi_sq_mean_var": 0.0387,
+      "phis_max_cos_err": 7.152557373046875e-07,
+      "phis_max_inv_err": 8.344650268554688e-07,
+      "int8_raw_cos": 0.999917,
+      "int8_phis_cos": 0.999915
+    },
+    "dav2_pat": {
+      "shape": [
+        48,
+        48,
+        256
+      ],
+      "storage": "int8_per_token",
+      "kb_per_sample": 580.5,
+      "phi_sq_mean_var": 1283.0978,
+      "phis_max_cos_err": 1.1920928955078125e-06,
+      "phis_max_inv_err": 0.00030517578125,
+      "int8_raw_cos": 0.999903,
+      "int8_phis_cos": 0.999328
+    },
+    "sam_pat": {
+      "shape": [
+        48,
+        48,
+        256
+      ],
+      "storage": "int8_per_token",
+      "kb_per_sample": 580.5,
+      "phi_sq_mean_var": 0.4925,
+      "phis_max_cos_err": 1.0728836059570312e-06,
+      "phis_max_inv_err": 2.6226043701171875e-06,
+      "int8_raw_cos": 0.999905,
+      "int8_phis_cos": 0.999857
+    }
+  }
+}
