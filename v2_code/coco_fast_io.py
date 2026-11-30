@@ -33,6 +33,36 @@ from PIL import Image, ImageEnhance
 from torch.utils.data import DataLoader, Dataset
 
 
+_DEFAULT_HF_ENDPOINT = "https://huggingface.co"
+_DEFAULT_GITHUB_RAW = "https://raw.githubusercontent.com"
+
+
+def hf_endpoint() -> str:
+    """Return active HuggingFace endpoint (respects ``HF_ENDPOINT`` env var)."""
+    ep = os.environ.get("HF_ENDPOINT", _DEFAULT_HF_ENDPOINT).strip().rstrip("/")
+    return ep or _DEFAULT_HF_ENDPOINT
+
+
+def hf_url(path: str) -> str:
+    """Build a HuggingFace URL relative to the active ``HF_ENDPOINT``."""
+    return f"{hf_endpoint()}/{path.lstrip('/')}"
+
+
+def resolve_hf_url(url: str) -> str:
+    """Dynamically rewrite a default HuggingFace URL to the active ``HF_ENDPOINT``."""
+    if url.startswith(_DEFAULT_HF_ENDPOINT + "/") or url == _DEFAULT_HF_ENDPOINT:
+        return hf_endpoint() + url[len(_DEFAULT_HF_ENDPOINT):]
+    return url
+
+
+def resolve_github_raw_urls(url: str) -> List[str]:
+    """Return mirror-first URL candidates for ``raw.githubusercontent.com`` when ``GITHUB_RAW_MIRROR`` is set."""
+    mirror = os.environ.get("GITHUB_RAW_MIRROR", "").strip().rstrip("/")
+    if mirror and url.startswith(_DEFAULT_GITHUB_RAW + "/"):
+        return [mirror + url[len(_DEFAULT_GITHUB_RAW):], url]
+    return [url]
+
+
 def _probe_http_range(url: str, timeout: int = 20) -> Tuple[Optional[int], bool, str]:
     """Return (content_length, supports_range, final_url) using requests or urllib."""
     try:
@@ -70,6 +100,7 @@ def fast_download_file(
     Download a large file rapidly via 16-connection HTTP Range requests (with
     read-only Drive cache reuse and curl fallback). Returns elapsed seconds.
     """
+    url = resolve_hf_url(url)
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists() and dst.stat().st_size >= min_expected_bytes:
         print(f"  [FastDL] Reusing local {dst.name} ({dst.stat().st_size/1e9:.2f} GB)", flush=True)

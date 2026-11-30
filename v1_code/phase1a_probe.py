@@ -166,8 +166,28 @@ def probe_datasets_schema() -> Dict:
 
 def load_dsine_teacher(device: str) -> Tuple[Optional[nn.Module], Dict]:
     info: Dict = {}
-    # Ensure geffnet / timm dependencies exist if needed by DSINE
-    for repo in ("hugoycj/DSINE-hub", "baegwangbin/DSINE"):
+    try:
+        try:
+            from teachers_v2 import _load_dsine_robust
+        except ImportError:
+            from v1_code.teachers_v2 import _load_dsine_robust
+
+        t0 = time.time()
+        print("[DSINE] Loading via robust sparse/offline-safe loader (hugoycj/DSINE-hub:main)...", flush=True)
+        pred, model = _load_dsine_robust(torch.device(device))
+        info["repo"] = "hugoycj/DSINE-hub:main"
+        info["load_sec"] = round(time.time() - t0, 2)
+        info["wrapper_type"] = type(pred).__name__
+        info["params_M"] = round(sum(p.numel() for p in model.parameters()) / 1e6, 2)
+        info["top_children"] = [n for n, _ in model.named_children()]
+        if hasattr(model, "decoder"):
+            info["decoder_children"] = [(n, type(m).__name__) for n, m in model.decoder.named_children()]
+        return pred, info
+    except Exception as e:
+        info["err_robust"] = str(e)
+        print(f"[DSINE] Robust loader failed: {e}", flush=True)
+
+    for repo in ("hugoycj/DSINE-hub:main", "baegwangbin/DSINE:main"):
         try:
             t0 = time.time()
             print(f"[DSINE] Trying torch.hub.load('{repo}', 'DSINE')...", flush=True)

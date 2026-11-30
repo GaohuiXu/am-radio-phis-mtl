@@ -1253,7 +1253,7 @@ body.present-mode .pres-bar { display: flex; }
           <div class="card red">
             <h3>上线前全链路合规与工程必改清单（严格区分代码许可与研究权重）</h3>
             <ul>
-              <li><strong>架构代码 vs 研究权重隔离（必改）</strong>：自研四合一底座与冻结 P2–P4 人脸头<strong>架构代码无商用限制</strong>；但当前交付的验证权重训于非商用科研集（<code>WIDER FACE / CelebA / NYUv2 / ADE20K</code>）且上游含 <code>Depth-Anything-V2-L</code>（CC BY-NC 非商用许可）与 <code>DSINE</code>（MIT 代码，权重含 ScanNet/NYUv2），正式商用前须替换为 Apache-2.0 教师（如 <code>SigLIP / DINOv2 / SAM2.1 / DA-V2-Small</code>）与商用合规数据重训。</li>
+              <li><strong>架构代码 vs 研究权重隔离（必改）</strong>：自研四合一底座与冻结 P2–P4 人脸头<strong>架构代码无商用限制</strong>；但当前交付的验证权重训于非商用科研集（<code>WIDER FACE / CelebA / NYUv2 / ADE20K</code>）且上游含 <code>Depth-Anything-V2-L</code>（CC BY-NC 非商用许可）与 <code>DSINE</code>（非商用学术许可，权重含 ScanNet/NYUv2），正式商用前须替换为 Apache-2.0 教师（如 <code>SigLIP / DINOv2 / SAM2.1 / DA-V2-Small</code>）与商用合规数据重训。</li>
               <li><strong>姿态权重与混合精度（必改）</strong>：<code>RTMPose</code> 代码 Apache-2.0，商用前须核验或以 COCO-only 重训以规避公开权重多数据集风险；TensorRT / ONNX Runtime 导出须锁定 <strong>GAU/SimCC 头部为 FP32</strong>。</li>
               <li><strong>禁止携带非商用参照与公开权重核验</strong>：<code>SCRFD-500M</code>（非商用研究参照）<strong>严禁进入生产镜像</strong>；<code>YuNet</code> 代码为 MIT（其公开权重亦训于 WIDER FACE，按需合规重训）；主干 <code>ConvNeXt-Tiny</code> 为 Meta MIT 权重（ImageNet 预训练）。</li>
             </ul>

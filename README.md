@@ -54,16 +54,20 @@ All compute budgets are strictly measured as **`2×MACs`**. Results below are ev
 git clone https://github.com/GaohuiXu/am-radio-phis-mtl.git
 cd am-radio-phis-mtl
 
-# Install PyTorch >= 2.5 matching your CUDA toolkit, then install dependencies
+# 1. Install CUDA-matched PyTorch >= 2.5 first (adjust cu124/cu126/cu128 to match `nvidia-smi`)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+python3 -c "import torch; assert torch.cuda.is_available(), torch.__version__"
+
+# 2. Install remaining dependencies
 pip install -r requirements.txt
 export PYTHONPATH="$PWD/v1_code:$PWD:${PYTHONPATH:-}"
 
-# Offline zero-GPU module self-test (FCOS head + ConvNeXt LoRA static merge; no downloads)
+# 3. Offline zero-GPU module self-test (FCOS head + ConvNeXt LoRA static merge; no downloads)
 python3 v2_code/det_head.py
 python3 v2_code/convnext_lora.py
 ```
 
-Before extracting features or training, configure cache environment variables (`HF_HOME`, `TORCH_HOME`, `TMPDIR`, etc.) following [PATHS.md](PATHS.md). To build a Stage 1 feature cache and fit exact `phis_stats_5t.pt` on your own unlabeled images:
+Before extracting features or training, redirect Conda/Pip and runtime cache directories (`CONDA_PKGS_DIRS`, `PIP_CACHE_DIR`, `HF_HOME`, `TORCH_HOME`, `TMPDIR`, etc.) to a data disk following [PATHS.md](PATHS.md) (all downloaders also honor `HF_ENDPOINT` and optional `DSINE_HUB_DIR` / `DSINE_CKPT` / `GITHUB_RAW_MIRROR` for restricted or offline networks). To build a Stage 1 feature cache and fit exact `phis_stats_5t.pt` on your own unlabeled images:
 
 ```bash
 python3 v1_code/extract_phase1_cache.py \
@@ -91,7 +95,7 @@ See the [Engineering Handover Runbook](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%
 ## License & Compliance
 
 - **Codebase**: Original source code in this repository is released under the [Apache License 2.0](LICENSE).
-- **Research Weights & Upstream Licenses**: Reference research checkpoints distill from `Depth-Anything-V2-Large` (CC BY-NC) and `DSINE` (MIT code, public weights trained with ScanNet/NYUv2 non-commercial data), and fine-tune on academic datasets (`NYUv2`, `WIDER FACE`, `CelebA`). For commercial production, switch to Apache-2.0 teachers (e.g., `Depth-Anything-V2-Small`, replacing/removing `DSINE` as required), verify or retrain `RTMPose` (`body7`) weights on compliant data, and retrain via `v1_code/extract_phase1_cache.py --image-dir <your-data>`. `SCRFD-500M-KPS` is strictly an offline evaluation reference and must not be shipped to production. See [Technical Report §8.1](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%B8%88%E8%A1%A8%E5%BE%81%E8%81%9A%E5%90%88%E8%92%B8%E9%A6%8F_%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md) for the complete compliance matrix.
+- **Research Weights & Upstream Licenses**: Reference research checkpoints distill from `Depth-Anything-V2-Large` (CC BY-NC) and `DSINE` (Imperial College non-commercial academic license; public weights also trained with ScanNet/NYUv2 non-commercial data), and fine-tune on academic datasets (`NYUv2`, `WIDER FACE`, `CelebA`). For commercial production, switch to Apache-2.0 teachers (e.g., `Depth-Anything-V2-Small`, replacing/removing `DSINE` as required), verify or retrain `RTMPose` (`body7`) weights on compliant data, and retrain via `v1_code/extract_phase1_cache.py --image-dir <your-data>`. `SCRFD-500M-KPS` is strictly an offline evaluation reference and must not be shipped to production. See [Technical Report §8.1](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%B8%88%E8%A1%A8%E5%BE%81%E8%81%9A%E5%90%88%E8%92%B8%E9%A6%8F_%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md) for the complete compliance matrix.
 
 ---
 

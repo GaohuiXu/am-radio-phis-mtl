@@ -7,7 +7,7 @@
 
 ## 一、模型权重清单（置于 `$ASSET_ROOT/` 下）
 
-通过 Release 或自有对象存储获取研发参考权重后，按以下相对目录放入数据盘目录 `$ASSET_ROOT`（例如 `/data/mtd_assets`）：
+仓库仅托管源码与轻量评测 JSON，`.pt` 研究权重不提交至 Git（公开 Release 默认亦不随代码附带非商用上游权重）。团队内部请从对象存储 / 内网共享目录获取，或按[代码与产线交接手册 §三](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%B8%88%E8%A1%A8%E5%BE%81%E8%81%9A%E5%90%88%E8%92%B8%E9%A6%8F_%E4%BB%A3%E7%A0%81%E4%B8%8E%E4%BA%A7%E7%BA%BF%E4%BA%A4%E6%8E%A5%E6%89%8B%E5%86%8C.md)在自有数据上端到端重训；获取后按以下相对目录放入数据盘 `$ASSET_ROOT`（例如 `/data/mtd_assets`）：
 
 | 角色 | 相对路径（`$ASSET_ROOT/` 下） | 说明 | 合规状态 |
 |---|---|---|---|
@@ -23,15 +23,22 @@
 
 ---
 
-## 二、环境变量与磁盘缓存重定向
+## 二、环境变量、磁盘重定向与镜像配置
 
-所有脚本依赖 `v1_code` 模块路径；运行前需设置 `PYTHONPATH` 并将模型与编译缓存重定向至大容量数据盘，避免写入系统根盘 `/` 或 `$HOME`：
+全新 Conda GPU 环境 + Pip 缓存约占用 **`11 GB`**（`~7.3 GB` 环境 + `~3.5 GB` 轮子缓存）。为防止写满小容量系统根盘 `/` 或 `$HOME`，请先将 Conda/Pip 与全部模型/编译缓存重定向至大容量数据盘 `$DATA_DISK`，并设置 `PYTHONPATH`：
 
 ```bash
-export PYTHONPATH="$PWD/v1_code:$PWD:${PYTHONPATH:-}"
+export DATA_DISK="/data"   # 按本机大容量数据盘挂载点替换
+export CACHE_ROOT="$DATA_DISK/cache/mtd"
+mkdir -p "$CACHE_ROOT"/{conda_pkgs,pip,hf,hf_datasets,torch,triton,inductor,timm,yolo,xdg,tmp}
 
-export CACHE_ROOT="/data/cache/mtd"
-mkdir -p "$CACHE_ROOT"/{hf,hf_datasets,torch,triton,inductor,timm,yolo,xdg,tmp}
+# 1. Conda / Pip 缓存与虚拟环境重定向（防爆根盘）
+export CONDA_PKGS_DIRS="$CACHE_ROOT/conda_pkgs"
+export PIP_CACHE_DIR="$CACHE_ROOT/pip"
+# 创建数据盘环境示例：conda create -p "$DATA_DISK/envs/am-radio-phis-mtl" python=3.10 -y
+
+# 2. 模块搜索路径与运行时缓存重定向
+export PYTHONPATH="$PWD/v1_code:$PWD:${PYTHONPATH:-}"
 export HF_HOME="$CACHE_ROOT/hf"
 export HF_HUB_CACHE="$CACHE_ROOT/hf/hub"
 export HF_DATASETS_CACHE="$CACHE_ROOT/hf_datasets"
@@ -42,9 +49,16 @@ export TIMM_CACHE_DIR="$CACHE_ROOT/timm"
 export YOLO_CONFIG_DIR="$CACHE_ROOT/yolo"
 export XDG_CACHE_HOME="$CACHE_ROOT/xdg"
 export TMPDIR="$CACHE_ROOT/tmp"
+
+# 3. 网络受限环境可选镜像 / 离线预置路径（全部脚本自动识别）
+# export HF_ENDPOINT="https://hf-mirror.com"              # HuggingFace 镜像（覆盖全部教师、DSINE 权重及评测数据集）
+# export GITHUB_RAW_MIRROR="https://raw.gitmirror.com"    # 可选：raw.githubusercontent.com 镜像（DSINE 4 个源码与 WIDER .mat）
+# export DSINE_HUB_DIR="$CACHE_ROOT/torch/hub/hugoycj_DSINE-hub_main"  # 可选：离线预置 DSINE 源码目录（跳过 GitHub 访问）
+# export DSINE_CKPT="$CACHE_ROOT/torch/hub/checkpoints/dsine.pt"       # 可选：离线预置 dsine.pt 路径
 ```
 
-> `v1_code/extract_phase1_cache.py`、`v1_code/train_stage1_v2.py`、`v1_code/run_phase2_stage1.py` 与 `v2_code/v0_audit_and_bench.py` 的默认临时缓存目录均自动读取 `$TMPDIR`；如需进一步隔离滚动窗口缓存，可显式传入 `--win-cache-dir` / `--local-cache-dir`。
+> - `v1_code/teachers_v2.py` 内置轻量 DSINE 加载器：仅按需拉取 4 个源码文件（`~27 KB`，跳过 `176 MB` 整仓 zip）并通过 `source="local"` 离线加载，同时跳过被 `dsine.pt` 覆盖的 `120 MB` `geffnet` 冗余预训练下载。
+> - `v1_code/extract_phase1_cache.py`、`v1_code/train_stage1_v2.py`、`v1_code/run_phase2_stage1.py` 与 `v2_code/v0_audit_and_bench.py` 的默认临时缓存目录均自动读取 `$TMPDIR`；如需进一步隔离滚动窗口缓存，可显式传入 `--win-cache-dir` / `--local-cache-dir`。
 
 ---
 

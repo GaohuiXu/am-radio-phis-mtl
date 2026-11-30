@@ -62,7 +62,7 @@ from phase0_fast_mtl import GPUNYUv2Bank
 from stage2_mtl import NYUv2MetricTracker, depth_loss, normal_loss, seg_loss
 from student_radio_v2 import _strip_compile_prefix
 from train_stage2 import NYUv2MTLDataset, seed_everything
-from v2_code.coco_fast_io import _fast_unzip, fast_download_file
+from v2_code.coco_fast_io import _fast_unzip, fast_download_file, hf_url, resolve_hf_url
 
 
 CONVNEXT_ARCH = "convnext_tiny.fb_in22k_ft_in1k_384"
@@ -449,11 +449,11 @@ def run_e0_st_convnext(
 # ---------------------------------------------------------------------------
 
 NYU_480_PARQUET_TRAIN = [
-    f"https://huggingface.co/datasets/sayakpaul/nyu_depth_v2/resolve/refs%2Fconvert%2Fparquet/default/partial-train/{i:04d}.parquet"
+    hf_url(f"datasets/sayakpaul/nyu_depth_v2/resolve/refs%2Fconvert%2Fparquet/default/partial-train/{i:04d}.parquet")
     for i in range(8)
 ]
 NYU_480_PARQUET_VAL = [
-    f"https://huggingface.co/datasets/sayakpaul/nyu_depth_v2/resolve/refs%2Fconvert%2Fparquet/default/partial-validation/{i:04d}.parquet"
+    hf_url(f"datasets/sayakpaul/nyu_depth_v2/resolve/refs%2Fconvert%2Fparquet/default/partial-validation/{i:04d}.parquet")
     for i in range(2)
 ]
 
@@ -550,7 +550,10 @@ def run_h2_native_nyu_depth_scaling(
     print("\n=== [H2-A] Loading NATIVE 480x640 NYUv2 Depth (sayakpaul/nyu_depth_v2 Parquet) ===", flush=True)
     ds = load_dataset(
         "parquet",
-        data_files={"train": NYU_480_PARQUET_TRAIN, "validation": NYU_480_PARQUET_VAL},
+        data_files={
+            "train": [resolve_hf_url(u) for u in NYU_480_PARQUET_TRAIN],
+            "validation": [resolve_hf_url(u) for u in NYU_480_PARQUET_VAL],
+        },
     )
     # Auto-detect native shape and depth unit INDEPENDENTLY for train and validation splits!
     tr0 = ds["train"][0]

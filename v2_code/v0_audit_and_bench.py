@@ -53,6 +53,7 @@ for p in ("/content", str(Path(__file__).resolve().parent.parent)):
 
 from hybrid_student import NativePyramidMTLModel, RADIOHybridStudent
 from student_radio import RADIOViTSmall
+from v2_code.coco_fast_io import hf_url, resolve_hf_url
 from v2_code.convnext_lora import run_lora_fp32_unit_test
 from v2_code.det_head import (
     LiteFCOSDetector,
@@ -70,8 +71,8 @@ from v2_code.det_head import (
 EXTERNAL_ASSETS = {
     "yunet": {
         "urls": [
-            "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx",
-            "https://huggingface.co/pollen-robotics/face_detection_yunet_2023mar/resolve/main/face_detection_yunet_2023mar.onnx",
+            hf_url("opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx"),
+            hf_url("pollen-robotics/face_detection_yunet_2023mar/resolve/main/face_detection_yunet_2023mar.onnx"),
         ],
         "filename": "face_detection_yunet_2023mar.onnx",
         "license": "MIT (OpenCV Zoo / libfacedetection)",
@@ -119,7 +120,8 @@ def _download_file(urls: Sequence[str], dst: Path, timeout: int = 120) -> Path:
         return dst
     dst.parent.mkdir(parents=True, exist_ok=True)
     last_err = None
-    for url in urls:
+    for raw_url in urls:
+        url = resolve_hf_url(raw_url)
         try:
             print(f"  [DL] {url} -> {dst.name}", flush=True)
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -1617,11 +1619,11 @@ def run_v0c_pixel_scale_stats(work_dir: Path) -> Dict[str, Any]:
     # 2. WIDER FACE val (direct official raw zip download from HuggingFace CUHK-CSE/wider_face — avoids deprecated datasets scripts)
     try:
         wf_split_zip = _download_file(
-            ["https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/wider_face_split.zip"],
+            [hf_url("datasets/CUHK-CSE/wider_face/resolve/main/data/wider_face_split.zip")],
             work_dir / "wider_face_split.zip",
         )
         wf_val_zip = _download_file(
-            ["https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_val.zip"],
+            [hf_url("datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_val.zip")],
             work_dir / "WIDER_val.zip",
             timeout=240,
         )

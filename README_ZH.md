@@ -48,16 +48,20 @@
 git clone https://github.com/GaohuiXu/am-radio-phis-mtl.git
 cd am-radio-phis-mtl
 
-# 安装 PyTorch >= 2.5（匹配本机 CUDA 版本）后安装项目依赖
+# 1. 先按 nvidia-smi CUDA 版本安装匹配的 PyTorch >= 2.5（按需换为 cu124/cu126/cu128）
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+python3 -c "import torch; assert torch.cuda.is_available(), torch.__version__"
+
+# 2. 安装其余项目依赖
 pip install -r requirements.txt
 export PYTHONPATH="$PWD/v1_code:$PWD:${PYTHONPATH:-}"
 
-# 离线零 GPU 模块自检（验证轻量检测头与 ConvNeXt LoRA 静态合并，不触发网络下载）
+# 3. 离线零 GPU 模块自检（验证轻量检测头与 ConvNeXt LoRA 静态合并，不触发网络下载）
 python3 v2_code/det_head.py
 python3 v2_code/convnext_lora.py
 ```
 
-运行特征抽取或训练前，请按 [PATHS.md](PATHS.md) 配置缓存目录环境变量，避免默认缓存写满系统盘。如需在自有无标注图像上生成 Stage 1 特征缓存并自动拟合精确 `phis_stats_5t.pt`：
+运行特征抽取或训练前，请按 [PATHS.md](PATHS.md) 将 Conda/Pip 与运行时缓存重定向至数据盘（全仓下载逻辑已自动支持 `HF_ENDPOINT` 镜像与可选 `DSINE_HUB_DIR` / `DSINE_CKPT` / `GITHUB_RAW_MIRROR` 离线预置）。如需在自有无标注图像上生成 Stage 1 特征缓存并自动拟合精确 `phis_stats_5t.pt`：
 
 ```bash
 python3 v1_code/extract_phase1_cache.py \
@@ -85,7 +89,7 @@ python3 v1_code/extract_phase1_cache.py \
 ## 许可与合规提示
 
 - **源码许可**：本仓库原创源码采用 [Apache License 2.0](LICENSE) 开源。
-- **研究权重与上游数据边界**：研发阶段产出的参考 `.pt` 权重上游包含非商用深度教师（`Depth-Anything-V2-Large`，CC BY-NC）、`DSINE`（代码 MIT，公开权重含 ScanNet/NYUv2 非商用数据）及学术数据集（`NYUv2`、`WIDER FACE`、`CelebA`）。商用生产须替换为 Apache-2.0 教师（如 `Depth-Anything-V2-Small`，按需替换或移除 `DSINE`）、核验或重训 `RTMPose`（`body7`）权重，并使用自有合规数据重训。外部参照模型 `SCRFD-500M-KPS` 仅限离线评测对比，不可进入生产环境。完整清单见[技术与验收报告 §8.1](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%B8%88%E8%A1%A8%E5%BE%81%E8%81%9A%E5%90%88%E8%92%B8%E9%A6%8F_%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md)。
+- **研究权重与上游数据边界**：研发阶段产出的参考 `.pt` 权重上游包含非商用深度教师（`Depth-Anything-V2-Large`，CC BY-NC）、`DSINE`（非商用学术许可 Imperial College DSINE License，公开权重亦含 ScanNet/NYUv2 非商用数据）及学术数据集（`NYUv2`、`WIDER FACE`、`CelebA`）。商用生产须替换为 Apache-2.0 教师（如 `Depth-Anything-V2-Small`，按需替换或移除 `DSINE`）、核验或重训 `RTMPose`（`body7`）权重，并使用自有合规数据重训。外部参照模型 `SCRFD-500M-KPS` 仅限离线评测对比，不可进入生产环境。完整清单见[技术与验收报告 §8.1](reports/2026-11-30_%E5%A4%9A%E6%95%99%E5%B8%88%E8%A1%A8%E5%BE%81%E8%81%9A%E5%90%88%E8%92%B8%E9%A6%8F_%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A.md)。
 
 ---
 

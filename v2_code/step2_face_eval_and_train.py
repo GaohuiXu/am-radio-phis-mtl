@@ -66,7 +66,16 @@ from phase0_fast_mtl import GPUNYUv2Bank
 from stage2_mtl import NYUv2MetricTracker
 from student_radio_v2 import _strip_compile_prefix
 from train_stage2 import NYUv2MTLDataset, seed_everything
-from v2_code.coco_fast_io import COCODetDataset, _fast_unzip, collate_det, evaluate_coco_split, fast_download_file
+from v2_code.coco_fast_io import (
+    COCODetDataset,
+    _fast_unzip,
+    collate_det,
+    evaluate_coco_split,
+    fast_download_file,
+    hf_url,
+    resolve_github_raw_urls,
+    resolve_hf_url,
+)
 from v2_code.det_head import Shared4In1Model, _gn_groups
 
 
@@ -75,8 +84,8 @@ CONVNEXT_ARCH = "convnext_tiny.fb_in22k_ft_in1k_384"
 FACE_ASSETS = {
     "yunet": {
         "urls": [
-            "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx",
-            "https://huggingface.co/pollen-robotics/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx",
+            hf_url("opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx"),
+            hf_url("pollen-robotics/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx"),
         ],
         "filename": "face_detection_yunet_2023mar.onnx",
         "license": "MIT (OpenCV Zoo / libfacedetection)",
@@ -89,9 +98,9 @@ FACE_ASSETS = {
         "inner_onnx": "det_500m.onnx",
         "license": "Non-commercial research only (InsightFace pretrained weights)",
     },
-    "wider_train": "https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_train.zip",
-    "wider_val": "https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_val.zip",
-    "wider_split": "https://huggingface.co/datasets/CUHK-CSE/wider_face/resolve/main/data/wider_face_split.zip",
+    "wider_train": hf_url("datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_train.zip"),
+    "wider_val": hf_url("datasets/CUHK-CSE/wider_face/resolve/main/data/WIDER_val.zip"),
+    "wider_split": hf_url("datasets/CUHK-CSE/wider_face/resolve/main/data/wider_face_split.zip"),
     "wider_mat_base": "https://raw.githubusercontent.com/yakhyo/widerface_evaluation/main/ground_truth",
 }
 
@@ -120,8 +129,14 @@ def _download_urls(urls: Sequence[str], dst: Path, timeout: int = 120) -> Path:
     if dst.exists() and dst.stat().st_size > 1024:
         return dst
     dst.parent.mkdir(parents=True, exist_ok=True)
+    expanded: List[str] = []
+    for raw_url in urls:
+        resolved = resolve_hf_url(raw_url)
+        for cand in resolve_github_raw_urls(resolved):
+            if cand not in expanded:
+                expanded.append(cand)
     last_err: Optional[Exception] = None
-    for url in urls:
+    for url in expanded:
         try:
             part = dst.with_suffix(dst.suffix + ".part")
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -441,7 +456,7 @@ def prepare_celeba_5pt(work_dir: Path, n_train: int = 4000, n_test: int = 2000) 
             return meta
 
     cache_dir.mkdir(parents=True, exist_ok=True)
-    hf_base = "https://huggingface.co/datasets/Yuehao/celeba/resolve/main"
+    hf_base = hf_url("datasets/Yuehao/celeba/resolve/main")
     lm_txt = _download_urls([f"{hf_base}/list_landmarks_align_celeba.txt"], cache_dir / "list_landmarks_align_celeba.txt")
     part_txt = _download_urls([f"{hf_base}/list_eval_partition.txt"], cache_dir / "list_eval_partition.txt")
     img_zip = cache_dir / "img_align_celeba.zip"

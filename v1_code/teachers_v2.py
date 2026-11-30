@@ -14,9 +14,13 @@ Includes exact lossless per-token symmetric INT8 quantization helpers (>99.88% P
 from __future__ import annotations
 
 import math
+import os
+import shutil
 import subprocess
 import sys
-from typing import Dict, Tuple
+import urllib.request
+from pathlib import Path
+from typing import Dict, List, Tuple
 
 import numpy as np
 import torch
@@ -28,6 +32,160 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 SIGLIP_MEAN = (0.5, 0.5, 0.5)
 SIGLIP_STD = (0.5, 0.5, 0.5)
+
+_DEFAULT_HF_ENDPOINT = "https://huggingface.co"
+_DSINE_HUB_REPO = "hugoycj/DSINE-hub"
+_DSINE_HUB_BRANCH = "main"
+_DSINE_SPARSE_FILES = (
+    "hubconf.py",
+    "models/dsine.py",
+    "models/submodules.py",
+    "utils/rotation.py",
+)
+
+
+def _hf_endpoint() -> str:
+    ep = os.environ.get("HF_ENDPOINT", _DEFAULT_HF_ENDPOINT).strip().rstrip("/")
+    return ep or _DEFAULT_HF_ENDPOINT
+
+
+def _download_atomic(url: str, dst: Path, timeout: int = 180) -> None:
+    """Stream-download a file to ``dst`` atomically via a ``.part`` temporary file."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_suffix(dst.suffix + ".part")
+    try:
+        try:
+            import requests
+
+            with requests.get(url, stream=True, timeout=(20, timeout)) as resp:
+                resp.raise_for_status()
+                with open(part, "wb") as f:
+                    for chunk in resp.iter_content(chunk_size=1024 * 1024):
+                        if chunk:
+                            f.write(chunk)
+        except ImportError:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp, open(part, "wb") as f:
+                shutil.copyfileobj(resp, f)
+        os.replace(part, dst)
+    except Exception:
+        part.unlink(missing_ok=True)
+        raise
+
+
+def _github_raw_candidates(repo: str, branch: str, rel_path: str) -> List[str]:
+    rel = rel_path.lstrip("/")
+    direct = f"https://raw.githubusercontent.com/{repo}/{branch}/{rel}"
+    mirror = os.environ.get("GITHUB_RAW_MIRROR", "").strip().rstrip("/")
+    if mirror:
+        return [f"{mirror}/{repo}/{branch}/{rel}", direct]
+    return [direct]
+
+
+def _ensure_dsine_sparse_hub(hub_dir: Path) -> bool:
+    """
+    Ensure only the 4 tiny Python source files (~27 KB total) from ``hugoycj/DSINE-hub``
+    exist locally in ``hub_dir``, avoiding the 176 MB repo zip (60 MB PDF + GIFs) and
+    subsequent per-startup GitHub probes.
+    """
+    if all((hub_dir / rel).is_file() and (hub_dir / rel).stat().st_size > 0 for rel in _DSINE_SPARSE_FILES):
+        return True
+    try:
+        for rel in _DSINE_SPARSE_FILES:
+            dst = hub_dir / rel
+            if dst.is_file() and dst.stat().st_size > 0:
+                continue
+            last_err: Exception | None = None
+            for url in _github_raw_candidates(_DSINE_HUB_REPO, _DSINE_HUB_BRANCH, rel):
+                try:
+                    _download_atomic(url, dst, timeout=60)
+                    compile(dst.read_text(encoding="utf-8"), rel, "exec")
+                    last_err = None
+                    break
+                except Exception as exc:
+                    dst.unlink(missing_ok=True)
+                    last_err = exc
+            if last_err is not None:
+                raise last_err
+        for pkg in ("models", "utils"):
+            init_file = hub_dir / pkg / "__init__.py"
+            init_file.parent.mkdir(parents=True, exist_ok=True)
+            init_file.touch(exist_ok=True)
+        return True
+    except Exception as exc:
+        print(
+            f"[TeachersV2] Sparse DSINE hub fetch skipped ({exc}); "
+            "falling back to torch.hub remote load.",
+            flush=True,
+        )
+        return False
+
+
+def _load_dsine_robust(device: torch.device) -> Tuple[object, nn.Module]:
+    """
+    Load the DSINE normal-estimation teacher reliably across mirror/offline Linux servers:
+      1. Respects ``DSINE_CKPT`` or caches ``dsine.pt`` under ``$TORCH_HOME/checkpoints``
+         using ``HF_ENDPOINT`` (default ``https://huggingface.co``) instead of hardcoded URLs.
+      2. Respects ``DSINE_HUB_DIR`` or fetches only the 4 sparse Python files (~27 KB) into
+         ``$TORCH_HOME/hub/hugoycj_DSINE-hub_main`` and loads with ``source="local"`` (zero
+         GitHub API/HTML probes on startup).
+      3. Suppresses ``geffnet``'s redundant 120 MB ImageNet pretrained download that upstream
+         ``DSINE`` immediately overwrites via ``load_state_dict(strict=True)``.
+    """
+    try:
+        import geffnet
+    except ImportError:
+        print("[TeachersV2] Installing geffnet for DSINE...", flush=True)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "geffnet"])
+        import geffnet
+
+    hub_root = Path(torch.hub.get_dir())
+    ckpt_env = os.environ.get("DSINE_CKPT", "").strip()
+    ckpt_path = Path(ckpt_env).expanduser() if ckpt_env else (hub_root / "checkpoints" / "dsine.pt")
+    if not (ckpt_path.is_file() and ckpt_path.stat().st_size > 1_000_000):
+        ckpt_url = f"{_hf_endpoint()}/camenduru/DSINE/resolve/main/dsine.pt"
+        print(f"[TeachersV2] Downloading DSINE checkpoint from {ckpt_url} -> {ckpt_path}", flush=True)
+        _download_atomic(ckpt_url, ckpt_path, timeout=300)
+
+    hub_env = os.environ.get("DSINE_HUB_DIR", "").strip()
+    hub_dir = Path(hub_env).expanduser() if hub_env else (hub_root / f"hugoycj_DSINE-hub_{_DSINE_HUB_BRANCH}")
+    has_local_hub = _ensure_dsine_sparse_hub(hub_dir)
+
+    orig_create_model = geffnet.create_model
+
+    def _create_model_no_pretrained(*args, **kwargs):
+        if len(args) >= 2:
+            args = (args[0], False, *args[2:])
+        else:
+            kwargs["pretrained"] = False
+        return orig_create_model(*args, **kwargs)
+
+    geffnet.create_model = _create_model_no_pretrained
+    try:
+        if has_local_hub:
+            dsine_pred = torch.hub.load(
+                str(hub_dir),
+                "DSINE",
+                source="local",
+                local_file_path=str(ckpt_path),
+                trust_repo=True,
+            )
+        else:
+            dsine_pred = torch.hub.load(
+                f"{_DSINE_HUB_REPO}:{_DSINE_HUB_BRANCH}",
+                "DSINE",
+                local_file_path=str(ckpt_path),
+                trust_repo=True,
+            )
+    finally:
+        geffnet.create_model = orig_create_model
+
+    model = getattr(dsine_pred, "model", dsine_pred).to(device).float().eval()
+    if hasattr(model, "pixel_coords") and isinstance(model.pixel_coords, torch.Tensor):
+        model.pixel_coords = model.pixel_coords.to(device)
+    for p in model.parameters():
+        p.requires_grad_(False)
+    return dsine_pred, model
 
 
 def _norm(x: torch.Tensor, mean: Tuple[float, float, float], std: Tuple[float, float, float]) -> torch.Tensor:
@@ -71,13 +229,6 @@ class FiveTeacherEnsemble(nn.Module):
         self.device = torch.device(device)
         self.amp_dtype = amp_dtype
 
-        # Ensure geffnet exists for DSINE EfficientNet-B5 backbone
-        try:
-            import geffnet  # noqa: F401
-        except ImportError:
-            print("[TeachersV2] Installing geffnet for DSINE...", flush=True)
-            subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "geffnet"])
-
         from transformers import AutoModel, AutoModelForDepthEstimation, Sam2Model, SiglipModel
 
         print("[TeachersV2] Loading T1 SigLIP-SO400M...", flush=True)
@@ -111,10 +262,7 @@ class FiveTeacherEnsemble(nn.Module):
             p.requires_grad_(False)
 
         print("[TeachersV2] Loading T5 DSINE (EfficientNet-B5 CNN + Ray Decoder)...", flush=True)
-        dsine_pred = torch.hub.load("hugoycj/DSINE-hub", "DSINE", trust_repo=True)
-        self.dsine = getattr(dsine_pred, "model", dsine_pred).to(self.device).float().eval()
-        for p in self.dsine.parameters():
-            p.requires_grad_(False)
+        _, self.dsine = _load_dsine_robust(self.device)
 
         # Register hook on DSINE decoder[2] (verified [B, 64, 64, 64] ray-aware hidden geometric context)
         self._dsine_buf: Dict[str, torch.Tensor] = {}

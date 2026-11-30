@@ -1,7 +1,14 @@
 # Core GPU runtime dependencies (Python >= 3.10, PyTorch >= 2.5)
-# Install PyTorch matching your CUDA version first, then: pip install -r requirements.txt
-torch
-torchvision
+#
+# IMPORTANT: Install CUDA-matched PyTorch + torchvision FIRST (according to `nvidia-smi`),
+# so default PyPI does not pull an incompatible CUDA runtime (e.g. +cu130 on a CUDA 12.x driver):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124   # or cu126 / cu128
+#   python3 -c "import torch; assert torch.cuda.is_available(), torch.__version__"
+# Then install the remaining dependencies:
+#   pip install -r requirements.txt
+#
+# torch>=2.5
+# torchvision
 numpy
 pillow
 matplotlib
